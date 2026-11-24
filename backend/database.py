@@ -16,6 +16,7 @@ def get_connection():
 def initialize_database():
     with get_connection() as connection:
 
+        # INVENTORY TABLE
         connection.execute("""
             CREATE TABLE IF NOT EXISTS inventory (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -36,11 +37,27 @@ def initialize_database():
             ).fetchall()
         }
 
-        if "product_code" not in inventory_columns:
-            connection.execute(
-                "ALTER TABLE inventory ADD COLUMN product_code TEXT"
-            )
+        # Safe inventory migrations
+        inventory_migrations = {
+            "product_code": "TEXT",
+            "branch_id": "TEXT",
+            "manufacture_date": "TEXT",
+            "expiry_date": "TEXT",
+            "branch_received_date": "TEXT",
+            "quantity_received": "INTEGER",
+            "units_sold_per_day": "REAL",
+            "original_mrp": "REAL",
+            "shelf_life_days": "INTEGER",
+        }
 
+        for column, definition in inventory_migrations.items():
+            if column not in inventory_columns:
+                connection.execute(
+                    f"ALTER TABLE inventory "
+                    f"ADD COLUMN {column} {definition}"
+                )
+
+        # SALES TABLE
         connection.execute("""
             CREATE TABLE IF NOT EXISTS sales (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -51,6 +68,7 @@ def initialize_database():
             )
         """)
 
+        # TRANSFER REQUESTS TABLE
         connection.execute("""
             CREATE TABLE IF NOT EXISTS transfer_requests (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -66,6 +84,7 @@ def initialize_database():
             )
         """)
 
+        # ADMIN INSTRUCTIONS TABLE
         connection.execute("""
             CREATE TABLE IF NOT EXISTS admin_instructions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -82,6 +101,7 @@ def initialize_database():
             )
         """)
 
+        # RECOVERY DECISIONS TABLE
         connection.execute("""
             CREATE TABLE IF NOT EXISTS recovery_decisions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -102,6 +122,7 @@ def initialize_database():
             )
         """)
 
+        # NOTIFICATIONS TABLE
         connection.execute("""
             CREATE TABLE IF NOT EXISTS notifications (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -127,6 +148,7 @@ def initialize_database():
             )
         """)
 
+        # RECOVERY DECISION MIGRATIONS
         recovery_columns = {
             row["name"] for row in connection.execute(
                 "PRAGMA table_info(recovery_decisions)"
@@ -152,6 +174,7 @@ def initialize_database():
                     f"ADD COLUMN {column} {definition}"
                 )
 
+        # NOTIFICATION MIGRATIONS
         notification_columns = {
             row["name"] for row in connection.execute(
                 "PRAGMA table_info(notifications)"
@@ -177,6 +200,7 @@ def initialize_database():
                 )
 
 
+# ADD INVENTORY ITEM
 def add_inventory_item(
     batch_id,
     product_name,
@@ -185,15 +209,37 @@ def add_inventory_item(
     days_left,
     unit_cost,
     selling_price,
-    product_code=None
+    product_code=None,
+    branch_id=None,
+    manufacture_date=None,
+    expiry_date=None,
+    branch_received_date=None,
+    quantity_received=None,
+    units_sold_per_day=None,
+    original_mrp=None,
+    shelf_life_days=None
 ):
     with get_connection() as connection:
         connection.execute("""
             INSERT INTO inventory (
-                batch_id, product_code, product_name, branch,
-                quantity, days_left, unit_cost, selling_price
+                batch_id,
+                product_code,
+                product_name,
+                branch,
+                quantity,
+                days_left,
+                unit_cost,
+                selling_price,
+                branch_id,
+                manufacture_date,
+                expiry_date,
+                branch_received_date,
+                quantity_received,
+                units_sold_per_day,
+                original_mrp,
+                shelf_life_days
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             batch_id,
             product_code,
@@ -202,7 +248,15 @@ def add_inventory_item(
             quantity,
             days_left,
             unit_cost,
-            selling_price
+            selling_price,
+            branch_id,
+            manufacture_date,
+            expiry_date,
+            branch_received_date,
+            quantity_received,
+            units_sold_per_day,
+            original_mrp,
+            shelf_life_days
         ))
 
 
@@ -225,6 +279,7 @@ def get_inventory_by_branch(branch):
         return [dict(row) for row in rows]
 
 
+# SALES FUNCTIONS
 def add_sales_record(product_name, branch, sale_date, units_sold):
     with get_connection() as connection:
         connection.execute("""
@@ -245,6 +300,7 @@ def get_all_sales():
         return [dict(row) for row in rows]
 
 
+# TRANSFER FUNCTIONS
 def create_transfer_request(
     batch_id,
     source_branch,
@@ -278,6 +334,7 @@ def get_all_transfer_requests():
         return [dict(row) for row in rows]
 
 
+# RECOVERY DECISION FUNCTIONS
 def create_recovery_decision(
     batch_id,
     product_name,
@@ -446,6 +503,7 @@ def get_recovery_decisions():
         return [dict(row) for row in rows]
 
 
+# NOTIFICATION FUNCTIONS
 def get_notifications_for_branch(branch):
     with get_connection() as connection:
         rows = connection.execute("""
@@ -488,6 +546,7 @@ def update_notification_status(notification_id, status):
         """, (status, notification_id))
 
 
+# ADMIN INSTRUCTION FUNCTIONS
 def create_admin_instruction_table():
     initialize_database()
 

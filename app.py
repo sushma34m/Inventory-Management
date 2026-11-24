@@ -80,40 +80,20 @@ SAMPLE_SALES = pd.DataFrame([
 
 
 
+
 def initialise_data():
     initialize_database()
 
-    if not st.session_state.get("inventory_migration_done", False):
-        with get_connection() as connection:
-            connection.execute("""
-                DELETE FROM inventory
-                WHERE batch_id = 'B1011'
-                   OR LOWER(product_name) = 'milk'
-            """)
-
-        existing_items = get_all_inventory()
-
-        existing_ids = {
-            str(item["batch_id"]).strip().casefold()
-            for item in existing_items
-        }
-
-        for _, item in SAMPLE_INVENTORY.iterrows():
-            batch_id = str(item["Batch ID"])
-
-            if batch_id.casefold() not in existing_ids:
-                add_inventory_item(
-                    batch_id=batch_id,
-                    product_code=item["Product Code"],
-                    product_name=item["Product"],
-                    branch=item["Branch"],
-                    quantity=int(item["Quantity"]),
-                    days_left=int(item["Days Left"]),
-                    unit_cost=float(item["Unit Cost (₹)"]),
-                    selling_price=float(item["Selling Price (₹)"])
-                )
-
-        st.session_state.inventory_migration_done = True
+    inventory_columns = [
+        "Batch ID",
+        "Product Code",
+        "Product",
+        "Branch",
+        "Quantity",
+        "Days Left",
+        "Unit Cost (₹)",
+        "Selling Price (₹)"
+    ]
 
     if "inventory" not in st.session_state:
         db_inventory = get_all_inventory()
@@ -140,19 +120,13 @@ def initialise_data():
             )
 
             st.session_state.inventory = inventory_df[
-                [
-                    "Batch ID",
-                    "Product Code",
-                    "Product",
-                    "Branch",
-                    "Quantity",
-                    "Days Left",
-                    "Unit Cost (₹)",
-                    "Selling Price (₹)"
-                ]
-            ]
+                inventory_columns
+            ].copy()
+
         else:
-            st.session_state.inventory = SAMPLE_INVENTORY.copy()
+            st.session_state.inventory = pd.DataFrame(
+                columns=inventory_columns
+            )
 
     if "sales" not in st.session_state:
         db_sales = get_all_sales()
@@ -170,10 +144,20 @@ def initialise_data():
             sales_df["Product Code"] = ""
 
             st.session_state.sales = sales_df[
-                ["Date", "Product", "Product Code", "Branch", "Units Sold"]
-            ]
+                ["Date", "Product", "Product Code",
+                 "Branch", "Units Sold"]
+            ].copy()
+
         else:
-            st.session_state.sales = SAMPLE_SALES.copy()
+            st.session_state.sales = pd.DataFrame(
+                columns=[
+                    "Date",
+                    "Product",
+                    "Product Code",
+                    "Branch",
+                    "Units Sold"
+                ]
+            )
 
     if "transfer_requests" not in st.session_state:
         st.session_state.transfer_requests = get_all_transfer_requests()
@@ -616,56 +600,246 @@ def main():
                 except Exception as e:
                     st.error(f"Could not save the batch. Check database.py supports product_code. Details: {e}")
 
-        st.subheader("Sales History")
-        st.caption("Choose a Product Code so sales records consistently refer to the same product across branches and batches.")
-        st.caption("Choose a Product Code so sales records consistently refer to the same product across branches.")
+        
+        st.subheader("Sales History CSV Upload")
+        st.caption(
+            "Upload daily sales records using a CSV file. "
+            "Managers can upload sales only for their assigned branch."
+        )
 
-        products = st.session_state.inventory[["Product Code", "Product"]].drop_duplicates().copy()
-        products["Product Code"] = products["Product Code"].fillna("").astype(str)
-        products = products[products["Product Code"].str.strip() != ""]
-        product_options = {
-            f"{row['Product Code']} — {row['Product']}": (row["Product Code"], row["Product"])
-            for _, row in products.iterrows()
-        }
+        # Admin selects the branch; manager branch is assigned automatically.
+        if role == "admin":
+            upload_branch = st.selectbox(
+                "Select Branch for Uploaded Sales",
+                BRANCHES,
+                key="sales_upload_branch"
+            )
+        else:
+            upload_branch = assigned_branch
+            st.info(f"Sales will be uploaded for: {assigned_branch}")
 
-        with st.form("sales_form"):
-            sale_date = st.date_input("Sales Date", value=pd.Timestamp.today().date())
-            if product_options:
-                selected_product_label = st.selectbox("Product Code / Product", list(product_options.keys()))
-            else:
-                selected_product_label = None
-                st.warning("Add Product Codes to inventory before recording sales.")
-            sale_branch_options = [assigned_branch] if role == "manager" else BRANCHES
-            sale_branch = st.selectbox("Sales Branch", sale_branch_options)
-            units_sold = st.number_input("Units Sold", min_value=0, value=1, step=1)
-            add_sale = st.form_submit_button("Add Sales Record", disabled=not bool(product_options))
+        st.markdown("**Required CSV columns:**")
+        st.code("Date, Product Code, Units Sold", language="text")
 
-        if add_sale and selected_product_label:
-            product_code, sale_product = product_options[selected_product_label]
+        uploaded_sales_file = st.file_uploader(
+            "Upload Sales History CSV",
+            type=["csv"],
+            key="sales_history_csv"
+        )
+
+        if uploaded_sales_file is not None:
             try:
-                add_sales_record(
-                    product_name=sale_product,
-                    branch=sale_branch,
-                    sale_date=str(sale_date),
-                    units_sold=int(units_sold),
-                )
-                new_sale = pd.DataFrame([{
-                    "Date": str(sale_date),
-                    "Product Code": product_code,
-                    "Product": sale_product,
-                    "Branch": sale_branch,
-                    "Units Sold": int(units_sold),
-                }])
-                if "Product Code" not in st.session_state.sales.columns:
-                    st.session_state.sales["Product Code"] = ""
-                st.session_state.sales = pd.concat([st.session_state.sales, new_sale], ignore_index=True)
-                st.success("Sales record saved to the database.")
-                st.rerun()
-            except Exception as e:
-                st.error(f"Could not save sales record: {e}")
+                uploaded_sales = pd.read_csv(uploaded_sales_file)
 
+                # Clean column names
+                uploaded_sales.columns = (
+                    uploaded_sales.columns.astype(str).str.strip()
+                )
+
+                required_columns = [
+                    "Date",
+                    "Product Code",
+                    "Units Sold"
+                ]
+
+                missing_columns = [
+                    column for column in required_columns
+                    if column not in uploaded_sales.columns
+                ]
+
+                if missing_columns:
+                    st.error(
+                        "Missing required CSV columns: "
+                        + ", ".join(missing_columns)
+                    )
+
+                elif uploaded_sales.empty:
+                    st.warning("The uploaded CSV file is empty.")
+
+                else:
+                    # Build Product Code -> Product Name mapping
+                    product_data = (
+                        st.session_state.inventory[
+                            ["Product Code", "Product"]
+                        ]
+                        .dropna(subset=["Product Code"])
+                        .copy()
+                    )
+
+                    product_data["Product Code"] = (
+                        product_data["Product Code"]
+                        .astype(str).str.strip().str.upper()
+                    )
+
+                    product_map = (
+                        product_data.drop_duplicates("Product Code")
+                        .set_index("Product Code")["Product"]
+                        .to_dict()
+                    )
+
+                    upload_data = uploaded_sales[
+                        required_columns
+                    ].copy()
+
+                    upload_data["Product Code"] = (
+                        upload_data["Product Code"]
+                        .astype(str).str.strip().str.upper()
+                    )
+
+                    upload_data["Date"] = pd.to_datetime(
+                        upload_data["Date"],
+                        errors="coerce"
+                    )
+
+                    upload_data["Units Sold"] = pd.to_numeric(
+                        upload_data["Units Sold"],
+                        errors="coerce"
+                    )
+
+                    upload_data["Product"] = (
+                        upload_data["Product Code"].map(product_map)
+                    )
+
+                    invalid_rows = (
+                        upload_data["Date"].isna()
+                        | upload_data["Units Sold"].isna()
+                        | (upload_data["Units Sold"] <= 0)
+                        | upload_data["Product"].isna()
+                        | (upload_data["Product Code"] == "")
+                    )
+
+                    if invalid_rows.any():
+                        st.error(
+                            f"{int(invalid_rows.sum())} invalid row(s) "
+                            "found. Check dates, Product Codes and Units Sold."
+                        )
+                        st.dataframe(
+                            uploaded_sales.loc[invalid_rows],
+                            use_container_width=True,
+                            hide_index=True
+                        )
+
+                    else:
+                        preview = upload_data.copy()
+                        preview["Date"] = preview["Date"].dt.strftime(
+                            "%Y-%m-%d"
+                        )
+
+                        st.subheader("CSV Preview")
+                        st.dataframe(
+                            preview,
+                            use_container_width=True,
+                            hide_index=True
+                        )
+
+                        if st.button(
+                            "Save Uploaded Sales",
+                            key="save_sales_csv"
+                        ):
+                            try:
+                                # Save all rows in one database transaction.
+                                with get_connection() as connection:
+                                    connection.executemany(
+                                        """
+                                        INSERT INTO sales (
+                                            product_name,
+                                            branch,
+                                            sale_date,
+                                            units_sold
+                                        )
+                                        VALUES (?, ?, ?, ?)
+                                        """,
+                                        [
+                                            (
+                                                row["Product"],
+                                                upload_branch,
+                                                row["Date"].strftime(
+                                                    "%Y-%m-%d"
+                                                ),
+                                                int(row["Units Sold"])
+                                            )
+                                            for _, row in upload_data.iterrows()
+                                        ]
+                                    )
+
+                                # Refresh sales from the database
+                                db_sales = get_all_sales()
+                                sales_df = pd.DataFrame(db_sales)
+
+                                if not sales_df.empty:
+                                    sales_df = sales_df.rename(
+                                        columns={
+                                            "sale_date": "Date",
+                                            "product_name": "Product",
+                                            "branch": "Branch",
+                                            "units_sold": "Units Sold"
+                                        }
+                                    )
+
+                                    sales_df["Product Code"] = (
+                                        sales_df["Product"].map(
+                                            {
+                                                value: key
+                                                for key, value
+                                                in product_map.items()
+                                            }
+                                        ).fillna("")
+                                    )
+
+                                    st.session_state.sales = sales_df[
+                                        [
+                                            "Date",
+                                            "Product",
+                                            "Product Code",
+                                            "Branch",
+                                            "Units Sold"
+                                        ]
+                                    ]
+                                else:
+                                    st.session_state.sales = pd.DataFrame(
+                                        columns=[
+                                            "Date",
+                                            "Product",
+                                            "Product Code",
+                                            "Branch",
+                                            "Units Sold"
+                                        ]
+                                    )
+
+                                st.success(
+                                    f"Successfully uploaded "
+                                    f"{len(upload_data)} sales records "
+                                    f"for {upload_branch}."
+                                )
+                                st.rerun()
+
+                            except Exception as e:
+                                st.error(
+                                    f"Could not save the CSV records: {e}"
+                                )
+
+            except Exception as e:
+                st.error(f"Could not read the CSV file: {e}")
+
+        # Show uploaded sales records
         st.subheader("Recorded Sales")
-        st.dataframe(st.session_state.sales, use_container_width=True, hide_index=True)
+
+        if not st.session_state.sales.empty:
+            if role == "manager":
+                branch_sales = st.session_state.sales[
+                    st.session_state.sales["Branch"] == assigned_branch
+                ].copy()
+            else:
+                branch_sales = st.session_state.sales.copy()
+
+            st.dataframe(
+                branch_sales,
+                use_container_width=True,
+                hide_index=True
+            )
+        else:
+            st.info("No sales records have been uploaded yet.")
+
 
     elif page == "Recovery Analysis":
         st.subheader("Batch-Wise Recovery Analysis")
