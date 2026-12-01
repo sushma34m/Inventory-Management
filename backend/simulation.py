@@ -36,7 +36,13 @@ def run_monte_carlo(
     The 80% coverage is a conservative planning assumption, not a guarantee.
     """
 
-    quantity = max(0, int(quantity))
+    quantity = int(quantity)
+
+    if quantity <= 0:
+        raise ValueError(
+            "Monte Carlo simulation requires a positive stock quantity."
+        )
+
     days_left = max(0, int(days_left))
     source_daily_demand = max(0.0, float(source_daily_demand))
     destination_daily_demand = max(0.0, float(destination_daily_demand))

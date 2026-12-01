@@ -95,7 +95,7 @@ def initialise_data():
         "Selling Price (₹)"
     ]
 
-    if "inventory" not in st.session_state:
+    if True:
         db_inventory = get_all_inventory()
 
         if db_inventory:
@@ -248,10 +248,15 @@ def estimate_daily_sales(product, branch, sales):
     ].copy()
 
     for _, batch in at_risk.iterrows():
+        quantity = int(batch["Quantity"])
+
+        # Skip zero-stock batches in recovery simulation
+        if quantity <= 0:
+            continue
+
         batch_id = str(batch["Batch ID"])
         product = str(batch["Product"])
-        source = str(batch["Branch"])
-        quantity = max(0, int(batch["Quantity"]))
+        source = str(batch["Branch"])    
         days_left = max(0, int(batch["Days Left"]))
         cost = max(0.0, float(batch["Unit Cost (₹)"]))
         price = max(0.0, float(batch["Selling Price (₹)"]))
@@ -260,8 +265,42 @@ def estimate_daily_sales(product, branch, sales):
             0.0, float(batch["Selling Price (₹)"])
         )
 
-def get_recommendations(inventory, sales):
+def get_out_of_stock_products(branch_inventory):
+    """Return inventory rows whose recorded quantity is exactly zero.
+
+    This intentionally checks each recorded product/batch row independently.
+    It does not add quantities across batches.
+    """
+    if branch_inventory.empty or "Quantity" not in branch_inventory.columns:
+        return pd.DataFrame(columns=["Product Code", "Product", "Branch", "Quantity"])
+
+    quantities = pd.to_numeric(branch_inventory["Quantity"], errors="coerce")
+    out_of_stock = branch_inventory.loc[quantities.eq(0)].copy()
+    if out_of_stock.empty:
+        return pd.DataFrame(columns=["Product Code", "Product", "Branch", "Quantity"])
+
+    if "Product Code" not in out_of_stock.columns:
+        out_of_stock["Product Code"] = ""
+
+    # Count/list a product once while retaining the branch and zero quantity.
+    out_of_stock["_product_key"] = (
+        out_of_stock["Product Code"].fillna("").astype(str).str.strip()
+    )
+    blank_code = out_of_stock["_product_key"].eq("")
+    out_of_stock.loc[blank_code, "_product_key"] = (
+        out_of_stock.loc[blank_code, "Product"].fillna("").astype(str).str.casefold()
+    )
+    return out_of_stock.drop_duplicates("_product_key").drop(
+        columns=["_product_key"]
+    )
+
+
+def get_recommendations(inventory, sales, all_inventory=None):
     results = []
+    # Use full inventory to find stockout branches, even when analysing one branch.
+    all_inventory_for_recommendations = (
+        all_inventory.copy() if all_inventory is not None else inventory.copy()
+    )
 
     at_risk = inventory[
         inventory["Days Left"].between(0, 30)
@@ -282,27 +321,78 @@ def get_recommendations(inventory, sales):
 
         destination = None
         destination_demand = 0.0
+        destination_stock_status = "No eligible destination branch found"
+        destination_check_notes = []
+
+        # Match the same product in other branches. A destination is eligible
+        # only when a recorded row has quantity exactly zero AND actual sales
+        # history shows that the product sells in that branch.
+        product_code = ""
+        if "Product Code" in batch.index and pd.notna(batch.get("Product Code")):
+            product_code = str(batch.get("Product Code")).strip()
+
+        if product_code:
+            same_product_inventory = all_inventory_for_recommendations[
+                all_inventory_for_recommendations["Product Code"].fillna("").astype(str).str.strip()
+                == product_code
+            ].copy()
+        else:
+            same_product_inventory = all_inventory_for_recommendations[
+                all_inventory_for_recommendations["Product"].astype(str).str.casefold()
+                == product.casefold()
+            ].copy()
 
         if days_left > 1:
             for branch in BRANCHES:
                 if branch == source:
                     continue
 
+                branch_product_stock = same_product_inventory[
+                    same_product_inventory["Branch"] == branch
+                ].copy()
+                if branch_product_stock.empty:
+                    continue
+
+                branch_quantities = pd.to_numeric(
+                    branch_product_stock["Quantity"], errors="coerce"
+                )
+                if not branch_quantities.eq(0).any():
+                    continue
+
                 branch_sales = sales[
                     (sales["Product"].astype(str).str.casefold() == product.casefold())
                     & (sales["Branch"] == branch)
-                ]
-
+                ].copy()
                 if branch_sales.empty:
+                    destination_check_notes.append(
+                        f"{branch}: quantity is 0, but no sales history exists; transfer skipped"
+                    )
                     continue
 
-                branch_demand, _ = estimate_daily_sales(
-                    product, branch, sales
-                )
+                branch_demand, _ = estimate_daily_sales(product, branch, sales)
+                # No transfer to a branch where this product has no measured sales.
+                if branch_demand <= 0:
+                    destination_check_notes.append(
+                        f"{branch}: quantity is 0, but recorded demand is 0; transfer skipped"
+                    )
+                    continue
 
                 if branch_demand > destination_demand:
                     destination = branch
                     destination_demand = branch_demand
+                    destination_stock_status = (
+                        f"{branch} has a zero-quantity record for this product "
+                        f"and recorded sales of {branch_demand:.2f} units/day"
+                    )
+
+        if destination is None and destination_check_notes:
+            destination_stock_status = "; ".join(destination_check_notes)
+
+        # Final safety check before Monte Carlo simulation
+        quantity = int(batch["Quantity"])
+
+        if quantity <= 0:
+            continue
 
         report = run_monte_carlo(
             quantity=quantity,
@@ -394,6 +484,7 @@ def get_recommendations(inventory, sales):
             "Prediction Source": demand_source,
             "Recommended Action": best["Action"],
             "Destination": best["Destination"],
+            "Destination Stock Status": destination_stock_status,
             "Estimated Units Sold": best["Estimated Units Sold"],
             "Estimated Revenue (₹)": best["Estimated Revenue (₹)"],
             "Estimated Unsold Units": best["Estimated Unsold Units"],
@@ -405,8 +496,8 @@ def get_recommendations(inventory, sales):
             "Worst-Case Recovery (₹)": best["Worst-Case Recovery (₹)"],
             "Action Simulation Results": action_results,
             "Reason": (
-                f"Selected {best['Action']} using Monte Carlo "
-                f"risk-aware scoring. {demand_source}."
+                f"Selected {best['Action']} using Monte Carlo risk-aware scoring. "
+                f"{demand_source}. {destination_stock_status}."
             )
         })
 
@@ -503,11 +594,19 @@ def main():
                 branch_at_risk = branch_data[
                     branch_data["Days Left"].between(0, 30)
                 ]
-                col1, col2, col3, col4 = st.columns(4)
+                branch_out_of_stock = get_out_of_stock_products(branch_data)
+                col1, col2, col3, col4, col5 = st.columns(5)
                 col1.metric("Branch", branch_name)
                 col2.metric("Batches", len(branch_data))
                 col3.metric("Total Units", int(branch_data["Quantity"].sum()))
                 col4.metric("At-Risk Units", int(branch_at_risk["Quantity"].sum()))
+                col5.metric("Out-of-Stock Products", len(branch_out_of_stock))
+                if branch_out_of_stock.empty:
+                    st.caption(f"{branch_name}: No products recorded with quantity 0.")
+                else:
+                    st.write(f"**Out-of-stock products — {branch_name}**")
+                    display_cols = [c for c in ["Product Code", "Product", "Batch ID", "Quantity"] if c in branch_out_of_stock.columns]
+                    st.dataframe(branch_out_of_stock[display_cols], use_container_width=True, hide_index=True)
                 st.divider()
             st.info(
                 "Open Inventory and select a branch to view its stock. "
@@ -517,7 +616,8 @@ def main():
             at_risk = inventory[
                 inventory["Days Left"].between(0, 30)
             ]
-            col1, col2, col3, col4 = st.columns(4)
+            branch_out_of_stock = get_out_of_stock_products(inventory)
+            col1, col2, col3, col4, col5 = st.columns(5)
             col1.metric("Total Batches", len(inventory))
             col2.metric("At-Risk Batches", len(at_risk))
             col3.metric("At-Risk Units", int(at_risk["Quantity"].sum()))
@@ -525,6 +625,13 @@ def main():
                 "Expiring in 30 Days",
                 int(inventory["Days Left"].between(0, 30).sum())
             )
+            col5.metric("Out-of-Stock Products", len(branch_out_of_stock))
+            st.subheader("Out-of-Stock Products")
+            if branch_out_of_stock.empty:
+                st.success("No products are recorded with quantity 0 in this branch.")
+            else:
+                display_cols = [c for c in ["Product Code", "Product", "Batch ID", "Quantity"] if c in branch_out_of_stock.columns]
+                st.dataframe(branch_out_of_stock[display_cols], use_container_width=True, hide_index=True)
             st.subheader("Near-Expiry Stock")
             st.dataframe(
                 at_risk.sort_values("Days Left"),
@@ -1019,7 +1126,9 @@ def main():
                     f"{scenario_report['recommended_action'] or 'No feasible action'}."
                 )
 
-        recommendations = get_recommendations(recovery_inventory, sales)
+        recommendations = get_recommendations(
+            recovery_inventory, sales, all_inventory=all_inventory
+        )
 
         if recommendations.empty:
             st.info(
@@ -1067,6 +1176,7 @@ def main():
                 "Units for Markdown / At Risk",
                 "Recommended Action",
                 "Destination",
+                "Destination Stock Status",
                 "Expected Recovery (₹)",
                 "Risk-Aware Score (₹)",
                 "Expected Expired Units"
@@ -1415,7 +1525,8 @@ def main():
 
         recommendations = get_recommendations(
             all_inventory,
-            sales
+            sales,
+            all_inventory=all_inventory
         )
 
         if recommendations.empty:
@@ -1493,7 +1604,8 @@ def main():
                         index=action_options.index(recommended_action),
                         key=f"admin_action_{batch_id}"
                     )
-                    st.write(f"**Destination:** {row['Destination']}")
+                    st.write(f"**Suggested Destination:** {row['Destination'] or 'Not applicable'}")
+                    st.caption(str(row.get("Destination Stock Status", "")))
 
                     selected_result = action_df[
                         action_df["Action"] == selected_action
@@ -1570,6 +1682,30 @@ def main():
                         f"{selected_result['Expected Expired Units']:.2f}"
                     )
 
+                    allocation_defaults = {
+                        "Keep": int(row.get("Units to Keep", 0)),
+                        "Markdown": int(row.get("Units for Markdown / At Risk", 0)),
+                        "Transportation": int(row.get("Units to Transfer", 0)),
+                        "Distributor Return": int(row.get("Units to Return to Distributor", 0)),
+                    }
+                    default_action_quantity = allocation_defaults.get(selected_action, 0)
+                    if selected_action == "Markdown" and default_action_quantity == 0:
+                        default_action_quantity = max(
+                            0,
+                            int(row["Quantity"])
+                            - int(row.get("Units to Keep", 0))
+                            - int(row.get("Units to Transfer", 0))
+                            - int(row.get("Units to Return to Distributor", 0))
+                        )
+                    selected_action_quantity = st.number_input(
+                        f"Units for {selected_action}",
+                        min_value=0,
+                        max_value=int(row["Quantity"]),
+                        value=min(int(row["Quantity"]), max(0, default_action_quantity)),
+                        step=1,
+                        key=f"admin_action_quantity_{batch_id}_{selected_action}"
+                    )
+
                     st.warning(
                         "Approving this decision will permanently save it "
                         "and send notifications to the relevant branch managers."
@@ -1582,12 +1718,15 @@ def main():
                     ):
 
                         try:
+                            if int(selected_action_quantity) <= 0:
+                                st.error("Select at least 1 unit for this recovery action.")
+                                st.stop()
                             decision_id = approve_recovery_decision(
                                 batch_id=batch_id,
                                 product_name=product,
                                 source_branch=source_branch,
                                 destination_branch=destination_branch,
-                                quantity=int(row["Quantity"]),
+                                quantity=int(selected_action_quantity),
                                 action=selected_action,
                                 selling_price=final_selling_price,
                                 expected_recovery=float(
@@ -1694,30 +1833,21 @@ def main():
         else:
             for notification in notifications:
                 with st.container(border=True):
+                    current_status = notification.get("status", "Pending")
+                    if current_status not in [
+                        "Pending", "Accepted", "In Progress", "Completed", "Rejected"
+                    ]:
+                        current_status = "Pending"
+
                     st.subheader(
-                        f"Notification #{notification['id']}"
+                        f"Notification #{notification.get('id', 'N/A')}"
                     )
-
-                    st.write(
-                        f"**Estimated units sold:** {row['Estimated Units Sold']}"
-                        f"**Product Batch:** {notification['batch_id']}"
-                    )
-
-                    st.write(
-                        f"**Estimated unsold units:** {row['Estimated Unsold Units']}"
-                        f"**Type:** {notification['notification_type']}"
-                    )
-
-                    st.write(
-                        f"**Estimated revenue:** ₹{row['Estimated Revenue (₹)']:,.2f}"
-                        f"**Message:** {notification['message']}"
-                    )
-
-                    st.write(
-                        f"**Estimated recovery value:** "
-                        f"₹{row['Estimated Recovery Value (₹)']:,.2f}"
-                        f"**Current Status:** {notification['status']}"
-                    )
+                    st.write(f"**Product Batch:** {notification.get('batch_id') or 'Not specified'}")
+                    st.write(f"**Type:** {notification.get('notification_type') or 'General instruction'}")
+                    st.write(f"**Message:** {notification.get('message') or 'No message provided.'}")
+                    st.write(f"**Current Status:** {current_status}")
+                    if notification.get("created_at"):
+                        st.caption(f"Received: {notification['created_at']}")
 
                     statuses = [
                         "Pending",
@@ -1730,10 +1860,9 @@ def main():
                     selected_status = st.selectbox(
                         "Update Status",
                         statuses,
-                        index=statuses.index(notification["status"]),
-                        key=f"notification_status_{notification['id']}"
+                        index=statuses.index(current_status),
+                        key=f"notification_status_{notification.get('id', 'unknown')}"
                     )
-                    st.write(f"**Reason:** {row['Reason']}")
 
                     if st.button(
                         "Update Status",
