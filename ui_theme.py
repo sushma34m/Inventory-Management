@@ -965,12 +965,12 @@ def status_badge_html(status: str) -> str:
 
 def urgency_label(days_left: int) -> str:
     if days_left <= 3:
-        return "🔴 Critical (0–3d)"
+        return "Critical (0–3d)"
     if days_left <= 7:
-        return "🟠 Warning (4–7d)"
+        return "Warning (4–7d)"
     if days_left <= 30:
-        return "🔵 Watch (8–30d)"
-    return "🟢 Healthy (>30d)"
+        return "Watch (8–30d)"
+    return "Healthy (>30d)"
 
 
 def render_notification_stepper(current_status: str):
@@ -1018,15 +1018,14 @@ def render_top_navbar(username: str, role: str, assigned_branch: str | None, pag
             f"""
             <div class="top-shell">
                 <div class="brand-group">
-                    <div class="brand-mark">📦</div>
                     <div>
                         <div class="brand-title">Near-Expiry Inventory Recovery</div>
                         <div class="brand-subtitle">AI-Powered Decision Support &amp; Monte Carlo Optimization • Mangalore Network</div>
                     </div>
                 </div>
                 <div class="user-meta">
-                    <span class="meta-pill">👤 {safe_user}</span>
-                    <span class="meta-pill {role_class}">🏢 {safe_role}</span>
+                    <span class="meta-pill">{safe_user}</span>
+                    <span class="meta-pill {role_class}">{safe_role}</span>
                 </div>
             </div>
             """,
@@ -1039,24 +1038,14 @@ def render_top_navbar(username: str, role: str, assigned_branch: str | None, pag
                 st.session_state.pop(key, None)
             st.rerun()
 
-    page_icons = {
-        "Dashboard": "📊",
-        "Inventory": "📦",
-        "Recovery Analysis": "🧪",
-        "Admin Decision Center": "🛡️",
-        "My Notifications": "🔔",
-        "Transfer Requests": "🚚",
-    }
-
     nav_cols = st.columns(len(pages))
     for idx, page_name in enumerate(pages):
-        icon = page_icons.get(page_name, "•")
         is_active = page_name == current_page
         with nav_cols[idx]:
             marker_cls = "nav-active-flag" if is_active else "nav-inactive-flag"
             st.markdown(f'<span class="{marker_cls}"></span>', unsafe_allow_html=True)
             if st.button(
-                f"{icon} {page_name}",
+                page_name,
                 key=f"topnav_{page_name}",
                 width="stretch",
                 type="primary" if is_active else "secondary",
@@ -1099,7 +1088,8 @@ def render_kpi_cards(items: list[dict]):
         label = html.escape(str(item["label"]))
         value = html.escape(str(item["value"]))
         sub = html.escape(str(item.get("sub", "")))
-        icon = html.escape(str(item.get("icon", "•")))
+        icon = html.escape(str(item.get("icon", "")))
+        icon_html = f'    <span class="kpi-icon">{icon}</span>' if icon else ""
         sub_html = f'<div class="kpi-sub">{sub}</div>' if sub else ""
         progress = item.get("progress")
         progress_html = ""
@@ -1114,7 +1104,7 @@ def render_kpi_cards(items: list[dict]):
             f'<div class="kpi-card tone-{tone}">'
             f'  <div class="kpi-top">'
             f'    <span class="kpi-label">{label}</span>'
-            f'    <span class="kpi-icon">{icon}</span>'
+            f'{icon_html}'
             f'  </div>'
             f'  <div class="kpi-value">{value}</div>'
             f'  {sub_html}'

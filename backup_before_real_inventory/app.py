@@ -21,7 +21,6 @@ from backend.database import (
 
 st.set_page_config(
     page_title="Near-Expiry Inventory Recovery",
-    page_icon="📦",
     layout="wide"
 )
 
@@ -409,7 +408,7 @@ def get_recommendations(inventory, sales):
 
 
 def login_screen():
-    st.title("📦 Near-Expiry Inventory Recovery System")
+    st.title("Near-Expiry Inventory Recovery System")
     st.write("Sign in as the Main Admin or a branch manager.")
 
     with st.form("login_form"):
@@ -441,7 +440,7 @@ def main():
     role = st.session_state.role
     assigned_branch = st.session_state.branch
 
-    st.sidebar.title("📦 Inventory Recovery")
+    st.sidebar.title("Inventory Recovery")
     st.sidebar.write(f"User: **{username}**")
 
     if role == "admin":

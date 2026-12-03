@@ -45,7 +45,6 @@ from ui_theme import (
 
 st.set_page_config(
     page_title="Near-Expiry Inventory Recovery",
-    page_icon="📦",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -418,7 +417,7 @@ def login_screen():
             """
             <div class="login-hero">
                 <span class="login-tag">AI-Powered Decision Support</span>
-                <h1>📦 Near-Expiry Inventory Recovery System</h1>
+                <h1>Near-Expiry Inventory Recovery System</h1>
                 <p>
                     Scenario-based Monte Carlo recovery optimization and multi-branch
                     stock orchestration for retail operations across Mangalore.
@@ -483,7 +482,6 @@ def render_dashboard_page(inventory, all_inventory, sales, role, assigned_branch
                 "label": "Total Batches",
                 "value": len(inventory),
                 "sub": f"{total_units:,} total units stocked",
-                "icon": "📦",
                 "tone": "navy",
                 "progress": 100.0 if len(inventory) > 0 else 0.0,
             },
@@ -491,7 +489,6 @@ def render_dashboard_page(inventory, all_inventory, sales, role, assigned_branch
                 "label": "At-Risk Batches",
                 "value": len(at_risk),
                 "sub": f"{at_risk_batch_pct:.1f}% within 0–30 days of expiry",
-                "icon": "⚠️",
                 "tone": "amber" if len(at_risk) > 0 else "teal",
                 "progress": at_risk_batch_pct,
             },
@@ -499,7 +496,6 @@ def render_dashboard_page(inventory, all_inventory, sales, role, assigned_branch
                 "label": "At-Risk Units",
                 "value": f"{at_risk_units:,}",
                 "sub": f"{critical_count} batch(es) critical (≤3 days) • {at_risk_unit_pct:.1f}% of stock",
-                "icon": "📊",
                 "tone": "red" if critical_count > 0 else "slate",
                 "progress": at_risk_unit_pct,
             },
@@ -507,7 +503,6 @@ def render_dashboard_page(inventory, all_inventory, sales, role, assigned_branch
                 "label": "Expiring in 30 Days",
                 "value": int(inventory["Days Left"].between(0, 30).sum()),
                 "sub": "Eligible for recovery actions",
-                "icon": "⏳",
                 "tone": "teal",
                 "progress": at_risk_batch_pct,
             },
@@ -629,27 +624,24 @@ def render_inventory_page(inventory, all_inventory, username, role, assigned_bra
                 "label": "Visible Batches",
                 "value": len(inventory),
                 "sub": "Active rows in editor",
-                "icon": "📦",
                 "tone": "navy",
             },
             {
                 "label": "Total Stock Units",
                 "value": f"{int(inventory['Quantity'].sum()) if not inventory.empty else 0:,}",
                 "sub": "Across displayed batches",
-                "icon": "🔢",
                 "tone": "teal",
             },
             {
                 "label": "Recorded Sales Rows",
                 "value": len(st.session_state.sales),
                 "sub": "Used for demand estimation",
-                "icon": "📈",
                 "tone": "slate",
             },
         ]
     )
 
-    tab_stock, tab_sales = st.tabs(["📦 Stock Batches & Add New Batch", "📈 Sales History & Daily Entry"])
+    tab_stock, tab_sales = st.tabs(["Stock Batches & Add New Batch", "Sales History & Daily Entry"])
 
     with tab_stock:
         st.info("Managers can edit inventory only for their assigned branch.")
@@ -749,7 +741,7 @@ def render_inventory_page(inventory, all_inventory, username, role, assigned_bra
                 except Exception as e:
                     st.error(f"Could not save the batch. Check database.py supports product_code. Details: {e}")
 
-        with st.expander("📤 Import Inventory Batches from CSV"):
+        with st.expander("Import Inventory Batches from CSV"):
             st.caption(
                 "Upload a CSV containing columns: Batch ID, Product Code, Product, "
                 "Branch (optional for managers), Quantity, Days Left, Unit Cost (₹), Selling Price (₹)."
@@ -895,7 +887,7 @@ def render_inventory_page(inventory, all_inventory, username, role, assigned_bra
             except Exception as e:
                 st.error(f"Could not save sales record: {e}")
 
-        with st.expander("📤 Import Sales History from CSV (Date, Product Code, Units Sold)"):
+        with st.expander("Import Sales History from CSV (Date, Product Code, Units Sold)"):
             st.caption(
                 "Upload daily sales records with columns: Date, Product Code, Units Sold"
                 + (" (plus optional Branch column for Admin)." if role == "admin" else f" (assigned automatically to {assigned_branch}).")
@@ -1061,7 +1053,6 @@ def render_recovery_analysis_page(inventory, sales):
                 "label": "Batches Analysed",
                 "value": total_batches,
                 "sub": f"{total_quantity:,} at-risk units evaluated",
-                "icon": "🧪",
                 "tone": "navy",
                 "progress": 100.0,
             },
@@ -1069,7 +1060,6 @@ def render_recovery_analysis_page(inventory, sales):
                 "label": "Estimated Recovery Value",
                 "value": f"₹{est_recovery_val:,.2f}",
                 "sub": f"Expected recovery: ₹{total_recovery:,.2f}",
-                "icon": "💰",
                 "tone": "teal",
                 "progress": sell_through_pct,
             },
@@ -1077,7 +1067,6 @@ def render_recovery_analysis_page(inventory, sales):
                 "label": "Estimated Unsold Units",
                 "value": est_unsold,
                 "sub": f"Expected expired: {total_expired:.2f} units",
-                "icon": "📉",
                 "tone": "amber",
                 "progress": max(0.0, 100.0 - sell_through_pct),
             },
@@ -1085,7 +1074,6 @@ def render_recovery_analysis_page(inventory, sales):
                 "label": "Risk-Adjusted Potential",
                 "value": f"₹{recommendations['Risk-Aware Score (₹)'].sum():,.2f}",
                 "sub": f"{sell_through_pct:.1f}% expected unit utilization",
-                "icon": "🛡️",
                 "tone": "slate",
                 "progress": sell_through_pct,
             },
@@ -1127,7 +1115,7 @@ def render_recovery_analysis_page(inventory, sales):
     with hdr_col2:
         st.markdown('<div style="height: 0.7rem;"></div>', unsafe_allow_html=True)
         st.download_button(
-            "⬇ Download Recovery Report",
+            "Download Recovery Report",
             data=recommendations[display_columns].to_csv(index=False).encode("utf-8"),
             file_name="recovery_report.csv",
             mime="text/csv",
@@ -1415,28 +1403,24 @@ def render_admin_decision_center(all_inventory, sales, username, role):
                 "label": "Batches Awaiting Review",
                 "value": len(recommendations),
                 "sub": "Near-expiry batches evaluated",
-                "icon": "🛡️",
                 "tone": "navy",
             },
             {
                 "label": "Approved Decisions",
                 "value": len(decisions),
                 "sub": "Persisted in SQLite",
-                "icon": "✅",
                 "tone": "teal",
             },
             {
                 "label": "Notifications Sent",
                 "value": len(notifications),
                 "sub": "Dispatched to branch managers",
-                "icon": "🔔",
                 "tone": "slate",
             },
             {
                 "label": "Pending Responses",
                 "value": pending_notifs,
                 "sub": "Awaiting branch acknowledgement",
-                "icon": "⏳",
                 "tone": "amber" if pending_notifs > 0 else "teal",
             },
         ]
@@ -1662,10 +1646,10 @@ def render_notifications_page(assigned_branch):
 
     render_kpi_cards(
         [
-            {"label": "Total Notifications", "value": len(notifications), "sub": f"{assigned_branch} inbox", "icon": "🔔", "tone": "navy"},
-            {"label": "Pending", "value": pending_cnt, "sub": "Requires acknowledgement", "icon": "⏳", "tone": "amber"},
-            {"label": "Accepted / In Progress", "value": active_cnt, "sub": "Currently executing", "icon": "🔄", "tone": "slate"},
-            {"label": "Completed", "value": done_cnt, "sub": "Closed recovery tasks", "icon": "✅", "tone": "teal"},
+            {"label": "Total Notifications", "value": len(notifications), "sub": f"{assigned_branch} inbox", "tone": "navy"},
+            {"label": "Pending", "value": pending_cnt, "sub": "Requires acknowledgement", "tone": "amber"},
+            {"label": "Accepted / In Progress", "value": active_cnt, "sub": "Currently executing", "tone": "slate"},
+            {"label": "Completed", "value": done_cnt, "sub": "Closed recovery tasks", "tone": "teal"},
         ]
     )
 
@@ -1804,10 +1788,10 @@ def render_transfer_requests_page(inventory, role, assigned_branch):
 
         render_kpi_cards(
             [
-                {"label": "Total Requests", "value": len(requests), "sub": "All branches", "icon": "🚚", "tone": "navy"},
-                {"label": "Pending Approval", "value": pending_req, "sub": "Awaiting admin review", "icon": "⏳", "tone": "amber"},
-                {"label": "Approved", "value": approved_req, "sub": "Cleared requests", "icon": "✅", "tone": "teal"},
-                {"label": "Rejected", "value": rejected_req, "sub": "Declined requests", "icon": "✖", "tone": "red"},
+                {"label": "Total Requests", "value": len(requests), "sub": "All branches", "tone": "navy"},
+                {"label": "Pending Approval", "value": pending_req, "sub": "Awaiting admin review", "tone": "amber"},
+                {"label": "Approved", "value": approved_req, "sub": "Cleared requests", "tone": "teal"},
+                {"label": "Rejected", "value": rejected_req, "sub": "Declined requests", "tone": "red"},
             ]
         )
 
