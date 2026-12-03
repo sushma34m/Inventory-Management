@@ -965,12 +965,12 @@ def status_badge_html(status: str) -> str:
 
 def urgency_label(days_left: int) -> str:
     if days_left <= 3:
-        return "Critical (0–3d)"
+        return "🔴 Critical (0–3d)"
     if days_left <= 7:
-        return "Warning (4–7d)"
+        return "🟠 Warning (4–7d)"
     if days_left <= 30:
-        return "Watch (8–30d)"
-    return "Healthy (>30d)"
+        return "🔵 Watch (8–30d)"
+    return "🟢 Healthy (>30d)"
 
 
 def render_notification_stepper(current_status: str):
