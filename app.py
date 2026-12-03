@@ -41,6 +41,7 @@ from ui_theme import (
     build_sell_through_gauge,
     build_whatif_comparison_chart,
     build_notification_status_chart,
+    build_product_sales_history_chart,
 )
 
 st.set_page_config(
@@ -556,6 +557,85 @@ def render_dashboard_page(inventory, all_inventory, sales, role, assigned_branch
             st.plotly_chart(build_branch_expiry_bubble_chart(at_risk), width="stretch")
         else:
             st.info("All batches in your branch have more than 30 days remaining.")
+
+        render_section_header(
+            "Product Sales History",
+            f"Select a product to view its daily sales history and demand trend in {assigned_branch}.",
+        )
+        branch_sales = (
+            sales[sales["Branch"] == assigned_branch].copy()
+            if sales is not None and not sales.empty
+            else pd.DataFrame(columns=["Date", "Product", "Branch", "Units Sold"])
+        )
+        inv_products = (
+            inventory["Product"].dropna().astype(str).str.strip().tolist()
+            if not inventory.empty
+            else []
+        )
+        sales_products = (
+            branch_sales["Product"].dropna().astype(str).str.strip().tolist()
+            if not branch_sales.empty
+            else []
+        )
+        seen_products = {}
+        for prod_name in inv_products + sales_products:
+            if prod_name and prod_name.casefold() not in seen_products:
+                seen_products[prod_name.casefold()] = prod_name
+        product_options = sorted(seen_products.values(), key=str.casefold)
+
+        if not product_options:
+            st.info(f"No products or sales records available for {assigned_branch}.")
+        else:
+            sales_product_keys = {p.casefold() for p in sales_products if p}
+            default_idx = next(
+                (idx for idx, p in enumerate(product_options) if p.casefold() in sales_product_keys),
+                0,
+            )
+            selected_product = st.selectbox(
+                "Select Product",
+                product_options,
+                index=default_idx,
+                key=f"manager_dashboard_product_sales_{assigned_branch}",
+            )
+
+            product_sales = branch_sales[
+                branch_sales["Product"].astype(str).str.strip().str.casefold()
+                == selected_product.strip().casefold()
+            ].copy()
+
+            if product_sales.empty:
+                st.info(f"No sales history recorded for {selected_product} in {assigned_branch}.")
+            else:
+                product_sales["Date_dt"] = pd.to_datetime(product_sales["Date"], errors="coerce")
+                product_sales["Units Sold"] = pd.to_numeric(product_sales["Units Sold"], errors="coerce").fillna(0)
+                product_sales = product_sales.dropna(subset=["Date_dt"]).sort_values("Date_dt", ascending=False)
+
+                if product_sales.empty:
+                    st.info(f"No valid dated sales records found for {selected_product} in {assigned_branch}.")
+                else:
+                    total_sold = int(product_sales["Units Sold"].sum())
+                    avg_daily = float(product_sales.groupby("Date_dt")["Units Sold"].sum().mean())
+                    recorded_days = int(product_sales["Date_dt"].nunique())
+
+                    p_chart_col, p_hist_col = st.columns([1.45, 1])
+                    with p_chart_col:
+                        st.plotly_chart(
+                            build_product_sales_history_chart(sales, selected_product, assigned_branch),
+                            width="stretch",
+                        )
+                    with p_hist_col:
+                        m1, m2, m3 = st.columns(3)
+                        m1.metric("Total Units Sold", f"{total_sold:,}")
+                        m2.metric("Avg Daily Sales", f"{avg_daily:.1f}")
+                        m3.metric("Recorded Days", recorded_days)
+                        history_display = product_sales[["Date", "Units Sold"]].copy()
+                        history_display["Units Sold"] = history_display["Units Sold"].astype(int)
+                        st.dataframe(
+                            history_display,
+                            width="stretch",
+                            hide_index=True,
+                            height=250,
+                        )
 
     render_section_header(
         "Near-Expiry Stock",

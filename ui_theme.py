@@ -1671,3 +1671,51 @@ def build_notification_status_chart(status_counts: pd.Series) -> go.Figure:
         ],
     )
     return fig
+
+
+def build_product_sales_history_chart(sales_df: pd.DataFrame, product: str, branch: str) -> go.Figure:
+    """Spline area chart of daily sales history for a single product in a branch."""
+    fig = go.Figure()
+    title = f"Sales History — {product} ({branch})"
+
+    if sales_df is None or sales_df.empty:
+        return _apply_plotly_theme(fig, f"{title} (No Data)", height=330)
+
+    df = sales_df.copy()
+    df = df[
+        (df["Branch"].astype(str) == str(branch))
+        & (df["Product"].astype(str).str.strip().str.casefold() == str(product).strip().casefold())
+    ].copy()
+    df["Date_dt"] = pd.to_datetime(df["Date"], errors="coerce")
+    df["Units Sold"] = pd.to_numeric(df["Units Sold"], errors="coerce").fillna(0)
+    df = df.dropna(subset=["Date_dt"])
+
+    if df.empty:
+        return _apply_plotly_theme(fig, f"{title} (No Data)", height=330)
+
+    grouped = (
+        df.groupby("Date_dt", as_index=False)["Units Sold"]
+        .sum()
+        .sort_values("Date_dt")
+    )
+
+    fig.add_trace(
+        go.Scatter(
+            name=str(product),
+            x=grouped["Date_dt"].dt.strftime("%b %d"),
+            y=grouped["Units Sold"],
+            customdata=grouped["Date_dt"].dt.strftime("%Y-%m-%d"),
+            mode="lines+markers",
+            line=dict(color=PALETTE["bright_teal"], width=2.8, shape="spline", smoothing=1.1),
+            marker=dict(size=8, color=PALETTE["bright_teal"], line=dict(width=1.5, color=PALETTE["card"])),
+            fill="tozeroy",
+            fillcolor="rgba(52, 211, 153, 0.18)",
+            hovertemplate="<b>%{fullData.name}</b><br>Date: %{customdata}<br>Units Sold: %{y}<extra></extra>",
+        )
+    )
+
+    fig = _apply_plotly_theme(fig, title, height=330)
+    fig.update_layout(showlegend=False)
+    fig.update_xaxes(title_text="Date")
+    fig.update_yaxes(title_text="Units Sold", rangemode="tozero")
+    return fig
