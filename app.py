@@ -13,6 +13,7 @@ from backend.database import (
     get_all_sales,
     create_transfer_request,
     get_all_transfer_requests,
+    update_transfer_request_status,
     approve_recovery_decision,
     get_recovery_decisions,
     get_notifications_for_branch,
@@ -1770,7 +1771,16 @@ def render_notifications_page(assigned_branch):
             render_notification_stepper(notification["status"])
             st.info(notification["message"])
 
-            if decision:
+            if notification.get("transfer_request_id"):
+                d_cols = st.columns(4)
+                d_cols[0].metric("Transfer Request", f"TR-{int(notification['transfer_request_id']):03d}")
+                d_cols[1].metric("Action", "Transportation")
+                d_cols[2].metric(
+                    "Route",
+                    f"{decision.get('source_branch', '—')} → {decision.get('destination_branch', '—')}",
+                )
+                d_cols[3].metric("Quantity", f"{int(quantity)} units" if quantity is not None else "N/A")
+            elif decision:
                 d_cols = st.columns(4)
                 d_cols[0].metric("Decision ID", f"#{decision.get('id')}")
                 d_cols[1].metric("Action", decision.get("action", "—"))
@@ -1799,72 +1809,242 @@ def render_notifications_page(assigned_branch):
                     st.rerun()
 
 
-def render_transfer_requests_page(inventory, role, assigned_branch):
+def suggest_transfer_destination(product_code, product_name, source_branch, all_inventory, sales):
+    """Suggest the destination branch with the lowest stock of the given product."""
+    p_code = str(product_code or "").strip().casefold()
+    p_name = str(product_name or "").strip().casefold()
+
+    inv_df = all_inventory.copy() if all_inventory is not None else pd.DataFrame()
+    if not inv_df.empty:
+        inv_df["Quantity"] = pd.to_numeric(inv_df["Quantity"], errors="coerce").fillna(0).astype(int)
+        inv_df["_code_cf"] = inv_df["Product Code"].fillna("").astype(str).str.strip().str.casefold()
+        inv_df["_name_cf"] = inv_df["Product"].fillna("").astype(str).str.strip().str.casefold()
+
+    sales_df = sales.copy() if sales is not None else pd.DataFrame()
+    if not sales_df.empty:
+        sales_df["Units Sold"] = pd.to_numeric(sales_df["Units Sold"], errors="coerce").fillna(0)
+
+    branch_stats = []
+    source_stock = 0
+
+    for branch in BRANCHES:
+        if inv_df.empty:
+            branch_rows = pd.DataFrame()
+            product_rows = pd.DataFrame()
+        else:
+            branch_rows = inv_df[inv_df["Branch"] == branch]
+            if p_code and (branch_rows["_code_cf"] != "").any():
+                product_rows = branch_rows[
+                    (branch_rows["_code_cf"] == p_code)
+                    | ((branch_rows["_code_cf"] == "") & (branch_rows["_name_cf"] == p_name))
+                ]
+            else:
+                product_rows = branch_rows[branch_rows["_name_cf"] == p_name]
+
+        product_stock = int(product_rows["Quantity"].sum()) if not product_rows.empty else 0
+        total_branch_stock = int(branch_rows["Quantity"].sum()) if not branch_rows.empty else 0
+        est_demand, demand_source = estimate_daily_sales(product_name or product_code, branch, sales)
+
+        if not sales_df.empty:
+            branch_sales_total = int(sales_df[sales_df["Branch"] == branch]["Units Sold"].sum())
+        else:
+            branch_sales_total = 0
+
+        if branch == source_branch:
+            source_stock = product_stock
+
+        branch_stats.append({
+            "Branch": branch,
+            "Product Stock": product_stock,
+            "Total Branch Stock": total_branch_stock,
+            "Est. Daily Demand": round(float(est_demand), 2),
+            "Demand Source": demand_source,
+            "Branch Total Sales": branch_sales_total,
+        })
+
+    candidates = [b for b in branch_stats if b["Branch"] != source_branch]
+    if not candidates:
+        candidates = branch_stats
+
+    candidates_sorted = sorted(
+        candidates,
+        key=lambda b: (
+            b["Product Stock"],
+            -b["Est. Daily Demand"],
+            -b["Branch Total Sales"],
+            b["Total Branch Stock"],
+            b["Branch"],
+        ),
+    )
+    best = candidates_sorted[0]
+
+    min_stock = best["Product Stock"]
+    tied_branches = [
+        b["Branch"] for b in candidates_sorted
+        if b["Product Stock"] == min_stock and b["Branch"] != best["Branch"]
+    ]
+    product_label = f"{product_name} ({product_code})" if product_code else str(product_name)
+
+    if tied_branches:
+        tied_text = ", ".join(tied_branches)
+        reason = (
+            f"{best['Branch']} is recommended because it has the lowest stock of {product_label} "
+            f"({min_stock} unit(s), tied with {tied_text}) and ranks #1 among tied branches based on "
+            f"estimated demand ({best['Est. Daily Demand']:.2f} units/day) and branch sales activity ({best['Branch Total Sales']} units sold)."
+        )
+    else:
+        reason = (
+            f"{best['Branch']} is recommended because it has the lowest stock of {product_label} among all other branches "
+            f"({min_stock} unit(s) currently in {best['Branch']} vs {source_stock} unit(s) in {source_branch}), "
+            f"with estimated daily demand of {best['Est. Daily Demand']:.2f} units/day ({best['Demand Source']})."
+        )
+
+    stats_by_branch = {b["Branch"]: b for b in branch_stats}
+
+    return {
+        "suggested_branch": best["Branch"],
+        "suggested_branch_product_stock": best["Product Stock"],
+        "source_branch_product_stock": source_stock,
+        "suggested_branch_demand": best["Est. Daily Demand"],
+        "tied_branches": tied_branches,
+        "product_label": product_label,
+        "reason": reason,
+        "stats_by_branch": stats_by_branch,
+        "branch_breakdown": [
+            {
+                "Branch": b["Branch"] + (" (Source)" if b["Branch"] == source_branch else ""),
+                "Product Units in Branch": b["Product Stock"],
+                "Est. Daily Demand (Units/Day)": b["Est. Daily Demand"],
+                "Demand Basis": b["Demand Source"],
+            }
+            for b in sorted(
+                branch_stats,
+                key=lambda x: (x["Product Stock"], -x["Est. Daily Demand"], -x["Branch Total Sales"]),
+            )
+        ],
+    }
+
+
+def render_transfer_requests_page(inventory, all_inventory, sales, role, assigned_branch):
     render_page_header(
         "Inter-Branch Transfer Requests",
         "Submit and review branch-to-branch stock transfer requests across the network.",
-        badge_text="Approval Queue" if role == "admin" else f"Origin • {assigned_branch}",
+        badge_text="Approval Queue • AI Destination Assist" if role == "admin" else f"Origin • {assigned_branch}",
     )
 
     if role == "manager":
         form_col, list_col = st.columns([1.05, 1.35])
         with form_col:
-            render_section_header("New Transfer Request", f"Submit a transfer request from {assigned_branch}.")
-            if inventory.empty:
-                st.info("No inventory batches are available.")
+            render_section_header("New Transfer Request", f"Submit a batch transfer request from {assigned_branch} to Admin.")
+            available_inv = inventory[inventory["Quantity"] > 0].copy() if not inventory.empty else pd.DataFrame()
+            if available_inv.empty:
+                st.info("No available inventory batches with stock > 0 in your branch.")
             else:
+                available_inv["_prod_code"] = available_inv["Product Code"].fillna("").astype(str).str.strip()
+                available_inv["_prod_name"] = available_inv["Product"].fillna("").astype(str).str.strip()
+
+                product_choices = {}
+                for _, inv_row in available_inv.iterrows():
+                    p_code = inv_row["_prod_code"]
+                    p_name = inv_row["_prod_name"]
+                    label = f"{p_code} — {p_name}" if p_code else p_name
+                    if label not in product_choices:
+                        product_choices[label] = (p_code, p_name)
+
+                selected_product_label = st.selectbox(
+                    "Product ID",
+                    list(product_choices.keys()),
+                    key=f"tr_product_{assigned_branch}",
+                )
+                sel_code, sel_name = product_choices[selected_product_label]
+
+                if sel_code:
+                    matching_batches = available_inv[
+                        (available_inv["_prod_code"] == sel_code)
+                        & (available_inv["_prod_name"] == sel_name)
+                    ]
+                else:
+                    matching_batches = available_inv[available_inv["_prod_name"] == sel_name]
+
+                batch_options = {
+                    f"{b_row['Batch ID']} (Available: {int(b_row['Quantity'])} units, {int(b_row['Days Left'])}d left)": str(b_row["Batch ID"])
+                    for _, b_row in matching_batches.iterrows()
+                }
+                selected_batch_label = st.selectbox(
+                    "Batch ID",
+                    list(batch_options.keys()),
+                    key=f"tr_batch_{assigned_branch}",
+                )
+                selected_batch_id = batch_options[selected_batch_label]
+                selected_batch_row = matching_batches[
+                    matching_batches["Batch ID"].astype(str) == selected_batch_id
+                ].iloc[0]
+                available_qty = int(selected_batch_row["Quantity"])
+
                 with st.form("transfer_request_form"):
-                    selected_batch = st.selectbox(
-                        "Batch", inventory["Batch ID"].astype(str).tolist()
-                    )
-                    destination = st.selectbox(
-                        "Destination Branch",
-                        [branch for branch in BRANCHES if branch != assigned_branch],
-                    )
                     transfer_quantity = st.number_input(
-                        "Quantity to Transfer", min_value=1, value=1, step=1
+                        "Quantity to Transfer",
+                        min_value=1,
+                        max_value=max(1, available_qty),
+                        value=min(1, available_qty),
+                        step=1,
                     )
-                    reason = st.text_area("Reason for Transfer", placeholder="Describe urgency or branch demand...")
+                    reason = st.text_area(
+                        "Reason for Transfer",
+                        placeholder="Describe urgency, overstock, or near-expiry reason...",
+                    )
                     submit_request = st.form_submit_button("Submit Transfer Request", type="primary")
 
                 if submit_request:
-                    batch = inventory[
-                        inventory["Batch ID"].astype(str) == selected_batch
-                    ].iloc[0]
-
-                    if transfer_quantity > int(batch["Quantity"]):
+                    if transfer_quantity > available_qty:
                         st.error("Transfer quantity exceeds available stock.")
                     else:
-                        st.session_state.transfer_requests.append({
-                            "Request ID": f"TR{len(st.session_state.transfer_requests) + 1:03d}",
-                            "Batch ID": selected_batch,
-                            "Product": batch["Product"],
-                            "Source Branch": assigned_branch,
-                            "Destination Branch": destination,
-                            "Quantity": int(transfer_quantity),
-                            "Reason": reason,
-                            "Status": "Pending",
-                        })
-                        st.success("Transfer request submitted.")
+                        create_transfer_request(
+                            batch_id=selected_batch_id,
+                            source_branch=assigned_branch,
+                            destination_branch="",
+                            quantity=int(transfer_quantity),
+                            transport_cost=0.0,
+                            product_code=sel_code,
+                            product_name=sel_name,
+                            reason=reason.strip(),
+                        )
+                        st.session_state.transfer_requests = get_all_transfer_requests()
+                        st.success("Transfer request submitted to Admin. Admin will assign the destination branch.")
                         st.rerun()
 
         with list_col:
             render_section_header("Branch Transfer History", f"Requests involving {assigned_branch}.")
-            requests = st.session_state.transfer_requests
+            requests = get_all_transfer_requests()
+            st.session_state.transfer_requests = requests
             branch_requests = [
                 request for request in requests
-                if request.get("Source Branch", request.get("source_branch")) == assigned_branch
-                or request.get("Destination Branch", request.get("destination_branch")) == assigned_branch
+                if request.get("source_branch") == assigned_branch
+                or request.get("destination_branch") == assigned_branch
             ]
             if branch_requests:
-                st.dataframe(pd.DataFrame(branch_requests), width="stretch", hide_index=True)
+                history_rows = []
+                for r in branch_requests:
+                    history_rows.append({
+                        "Request ID": f"TR-{r['id']:03d}",
+                        "Product ID": r.get("product_code") or "—",
+                        "Product": r.get("product_name") or "—",
+                        "Batch ID": r.get("batch_id"),
+                        "Source Branch": r.get("source_branch"),
+                        "Destination Branch": r.get("destination_branch") or "Pending Admin Assignment",
+                        "Quantity": r.get("quantity"),
+                        "Status": r.get("status"),
+                        "Reason": r.get("reason") or "",
+                    })
+                st.dataframe(pd.DataFrame(history_rows), width="stretch", hide_index=True)
             else:
                 st.info("No transfer requests for your branch.")
     else:
-        requests = st.session_state.transfer_requests
-        pending_req = sum(1 for r in requests if r.get("Status", r.get("status")) == "Pending")
-        approved_req = sum(1 for r in requests if r.get("Status", r.get("status")) == "Approved")
-        rejected_req = sum(1 for r in requests if r.get("Status", r.get("status")) == "Rejected")
+        requests = get_all_transfer_requests()
+        st.session_state.transfer_requests = requests
+        pending_req = sum(1 for r in requests if r.get("status") == "Pending")
+        approved_req = sum(1 for r in requests if r.get("status") == "Approved")
+        rejected_req = sum(1 for r in requests if r.get("status") == "Rejected")
 
         render_kpi_cards(
             [
@@ -1875,55 +2055,146 @@ def render_transfer_requests_page(inventory, role, assigned_branch):
             ]
         )
 
-        render_section_header("All Branch Requests", "Approve or reject pending inter-branch stock transfers.")
+        render_section_header("All Branch Requests", "Review manager transfer requests with AI-suggested destination branches.")
 
         if not requests:
             st.info("No transfer requests yet.")
 
         for index, request in enumerate(requests):
-            req_id = request.get("Request ID", f"#{request.get('id', index + 1)}")
-            product = request.get("Product", request.get("batch_id", "Batch"))
-            src = request.get("Source Branch", request.get("source_branch", ""))
-            dst = request.get("Destination Branch", request.get("destination_branch", ""))
-            qty = request.get("Quantity", request.get("quantity", 0))
-            status = request.get("Status", request.get("status", "Pending"))
-            reason_txt = request.get("Reason", "")
+            req_db_id = request["id"]
+            req_id = f"TR-{req_db_id:03d}"
+            batch_id = str(request.get("batch_id", ""))
+            product_code = str(request.get("product_code") or "").strip()
+            product_name = str(request.get("product_name") or "").strip()
+
+            if (not product_name or not product_code) and not all_inventory.empty:
+                inv_match = all_inventory[all_inventory["Batch ID"].astype(str) == batch_id]
+                if not inv_match.empty:
+                    if not product_code:
+                        product_code = str(inv_match.iloc[0].get("Product Code", "") or "").strip()
+                    if not product_name:
+                        product_name = str(inv_match.iloc[0].get("Product", "") or "").strip()
+
+            product_display = f"{product_code} — {product_name}" if product_code else (product_name or batch_id)
+            src = str(request.get("source_branch", ""))
+            dst = str(request.get("destination_branch") or "").strip()
+            qty = int(request.get("quantity", 0))
+            status = str(request.get("status", "Pending"))
+            reason_txt = str(request.get("reason") or "").strip()
+
+            suggestion = suggest_transfer_destination(
+                product_code=product_code,
+                product_name=product_name or batch_id,
+                source_branch=src,
+                all_inventory=all_inventory,
+                sales=sales,
+            )
+            ai_branch = suggestion["suggested_branch"]
+            dst_badge = dst if dst else f"AI Suggested: {ai_branch}"
+            dest_options = [b for b in BRANCHES if b != src]
+            dest_key = f"tr_dest_select_{req_db_id}"
+
+            if status == "Pending":
+                selected_dest = st.session_state.get(dest_key, ai_branch)
+                if selected_dest not in dest_options:
+                    selected_dest = ai_branch
+            else:
+                selected_dest = dst if dst in dest_options else ai_branch
+
+            sel_stats = suggestion["stats_by_branch"][selected_dest]
+            ai_stats = suggestion["stats_by_branch"][ai_branch]
+            prod_lbl = suggestion["product_label"]
 
             with st.container(border=True):
-                c_info, c_act = st.columns([3, 1.2])
+                c_info, c_act = st.columns([3, 1.35])
                 with c_info:
                     st.markdown(
                         f"""
                         <div style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;margin-bottom:0.35rem;">
-                            <strong style="color:#F1F5F9;">{html.escape(str(req_id))}</strong>
-                            {status_badge_html(str(status))}
-                            <span class="header-badge">{html.escape(str(product))}</span>
-                            <span class="header-badge">{html.escape(str(src))} → {html.escape(str(dst))}</span>
-                            <span class="header-badge">Qty: {int(qty)}</span>
+                            <strong style="color:#F1F5F9;">{html.escape(req_id)}</strong>
+                            {status_badge_html(status)}
+                            <span class="header-badge">{html.escape(product_display)}</span>
+                            <span class="header-badge">Batch: {html.escape(batch_id)}</span>
+                            <span class="header-badge">{html.escape(src)} → {html.escape(dst_badge)}</span>
+                            <span class="header-badge">Qty: {qty}</span>
                         </div>
                         """,
                         unsafe_allow_html=True,
                     )
                     if reason_txt:
-                        st.caption(f"Reason: {reason_txt}")
+                        st.caption(f"Manager Reason: {reason_txt}")
+
+                    s1, s2, s3 = st.columns(3)
+                    s1.metric("AI Suggested Destination", ai_branch)
+                    s2.metric(
+                        f"Stock in {selected_dest} ({product_name or product_code})",
+                        f"{sel_stats['Product Stock']} units",
+                    )
+                    s3.metric(
+                        f"Est. Daily Demand in {selected_dest}",
+                        f"{sel_stats['Est. Daily Demand']:.2f} / day",
+                    )
+
+                    if selected_dest == ai_branch:
+                        st.info(f"AI Reason ({ai_branch}): {suggestion['reason']}")
+                    elif sel_stats["Product Stock"] > ai_stats["Product Stock"]:
+                        st.warning(
+                            f"Why {selected_dest} is NOT AI-suggested: {selected_dest} already has "
+                            f"{sel_stats['Product Stock']} unit(s) of {prod_lbl} in stock "
+                            f"(est. demand: {sel_stats['Est. Daily Demand']:.2f} units/day), whereas "
+                            f"{ai_branch} has only {ai_stats['Product Stock']} unit(s). "
+                            f"AI recommends sending to {ai_branch} because it has the lowest count of {prod_lbl}."
+                        )
+                    else:
+                        st.warning(
+                            f"Why {selected_dest} is NOT #1 AI-suggested: {selected_dest} also has "
+                            f"{sel_stats['Product Stock']} unit(s) of {prod_lbl} (same as {ai_branch}), "
+                            f"but {ai_branch} is ranked ahead of {selected_dest} due to higher product demand / branch sales activity "
+                            f"({ai_stats['Est. Daily Demand']:.2f} units/day, {ai_stats['Branch Total Sales']} store sales in {ai_branch} "
+                            f"vs {sel_stats['Est. Daily Demand']:.2f} units/day, {sel_stats['Branch Total Sales']} store sales in {selected_dest})."
+                        )
+
+                    with st.expander(f"View {product_name or product_display} Stock Across All Branches"):
+                        st.dataframe(
+                            pd.DataFrame(suggestion["branch_breakdown"]),
+                            width="stretch",
+                            hide_index=True,
+                        )
 
                 with c_act:
                     if status == "Pending":
+                        default_idx = dest_options.index(ai_branch) if ai_branch in dest_options else 0
+                        chosen_dest = st.selectbox(
+                            "Destination Branch",
+                            dest_options,
+                            index=default_idx,
+                            key=dest_key,
+                        )
                         left, right = st.columns(2)
-                        if left.button("Approve", key=f"approve_{index}", type="primary", width="stretch"):
-                            request["Status"] = "Approved"
-                            if "status" in request:
-                                request["status"] = "Approved"
+                        if left.button("Approve", key=f"approve_{req_db_id}_{index}", type="primary", width="stretch"):
+                            update_transfer_request_status(
+                                req_db_id,
+                                "Approved",
+                                destination_branch=chosen_dest,
+                                admin_username=st.session_state.get("username", "admin"),
+                            )
+                            st.session_state.transfer_requests = get_all_transfer_requests()
+                            st.success(
+                                f"Transfer {req_id} approved. Notifications sent to {src} and {chosen_dest}."
+                            )
                             st.rerun()
-                        if right.button("Reject", key=f"reject_{index}", width="stretch"):
-                            request["Status"] = "Rejected"
-                            if "status" in request:
-                                request["status"] = "Rejected"
+                        if right.button("Reject", key=f"reject_{req_db_id}_{index}", width="stretch"):
+                            update_transfer_request_status(
+                                req_db_id,
+                                "Rejected",
+                                destination_branch="",
+                                admin_username=st.session_state.get("username", "admin"),
+                            )
+                            st.session_state.transfer_requests = get_all_transfer_requests()
                             st.rerun()
 
     st.caption(
-        "Demo limitation: approving a request changes its status only; "
-        "it does not move stock. Session data is not permanently saved."
+        "Transfer requests are saved in SQLite; approving assigns the destination and notifies both source and destination branches."
     )
 
 
@@ -1952,6 +2223,7 @@ def main():
             "Dashboard",
             "Inventory",
             "My Notifications",
+            "Transfer Requests",
         ]
 
     if st.session_state.get("current_page") not in pages:
@@ -1985,7 +2257,7 @@ def main():
     elif page == "My Notifications":
         render_notifications_page(assigned_branch)
     elif page == "Transfer Requests":
-        render_transfer_requests_page(inventory, role, assigned_branch)
+        render_transfer_requests_page(inventory, all_inventory, sales, role, assigned_branch)
 
 
 if __name__ == "__main__":

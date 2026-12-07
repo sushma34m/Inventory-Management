@@ -166,13 +166,33 @@ def initialize_database():
             "message": "TEXT",
             "status": "TEXT DEFAULT 'Pending'",
             "created_at": "TEXT",
-            "updated_at": "TEXT"
+            "updated_at": "TEXT",
+            "transfer_request_id": "INTEGER"
         }
 
         for column, definition in notification_migrations.items():
             if column not in notification_columns:
                 connection.execute(
                     f"ALTER TABLE notifications "
+                    f"ADD COLUMN {column} {definition}"
+                )
+
+        transfer_columns = {
+            row["name"] for row in connection.execute(
+                "PRAGMA table_info(transfer_requests)"
+            ).fetchall()
+        }
+
+        transfer_migrations = {
+            "product_code": "TEXT DEFAULT ''",
+            "product_name": "TEXT DEFAULT ''",
+            "reason": "TEXT DEFAULT ''"
+        }
+
+        for column, definition in transfer_migrations.items():
+            if column not in transfer_columns:
+                connection.execute(
+                    f"ALTER TABLE transfer_requests "
                     f"ADD COLUMN {column} {definition}"
                 )
 
@@ -250,22 +270,29 @@ def create_transfer_request(
     source_branch,
     destination_branch,
     quantity,
-    transport_cost
+    transport_cost=0.0,
+    product_code="",
+    product_name="",
+    reason=""
 ):
     with get_connection() as connection:
-        connection.execute("""
+        cursor = connection.execute("""
             INSERT INTO transfer_requests (
-                batch_id, source_branch, destination_branch,
-                quantity, transport_cost
+                batch_id, product_code, product_name, source_branch,
+                destination_branch, quantity, transport_cost, reason
             )
-            VALUES (?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             batch_id,
+            product_code,
+            product_name,
             source_branch,
             destination_branch,
             quantity,
-            transport_cost
+            transport_cost,
+            reason
         ))
+        return cursor.lastrowid
 
 
 def get_all_transfer_requests():
@@ -276,6 +303,132 @@ def get_all_transfer_requests():
             ORDER BY id DESC
         """).fetchall()
         return [dict(row) for row in rows]
+
+
+def update_transfer_request_status(
+    request_id,
+    status,
+    destination_branch=None,
+    admin_username="admin"
+):
+    allowed_statuses = ["Pending", "Approved", "Rejected"]
+    if status not in allowed_statuses:
+        raise ValueError("Invalid transfer request status")
+
+    with get_connection() as connection:
+        row = connection.execute(
+            "SELECT * FROM transfer_requests WHERE id = ?",
+            (request_id,)
+        ).fetchone()
+        if not row:
+            raise ValueError("Transfer request not found")
+
+        if destination_branch is not None:
+            connection.execute("""
+                UPDATE transfer_requests
+                SET status = ?,
+                    destination_branch = ?
+                WHERE id = ?
+            """, (status, destination_branch, request_id))
+            final_destination = destination_branch
+        else:
+            connection.execute("""
+                UPDATE transfer_requests
+                SET status = ?
+                WHERE id = ?
+            """, (status, request_id))
+            final_destination = row["destination_branch"]
+
+        if status == "Approved":
+            if not final_destination:
+                raise ValueError("Destination branch is required to approve transfer")
+
+            batch_id = row["batch_id"]
+            source_branch = row["source_branch"]
+            quantity = int(row["quantity"])
+            product_code = (row["product_code"] or "").strip() if "product_code" in row.keys() else ""
+            product_name = (row["product_name"] or "").strip() if "product_name" in row.keys() else ""
+
+            if not product_name:
+                inv_row = connection.execute(
+                    "SELECT product_name, product_code FROM inventory WHERE batch_id = ?",
+                    (batch_id,)
+                ).fetchone()
+                if inv_row:
+                    product_name = inv_row["product_name"] or batch_id
+                    if not product_code:
+                        product_code = inv_row["product_code"] or ""
+                else:
+                    product_name = batch_id
+
+            product_label = f"{product_name} ({product_code})" if product_code else product_name
+
+            decision_cursor = connection.execute("""
+                INSERT INTO recovery_decisions (
+                    batch_id, product_name, source_branch,
+                    destination_branch, quantity, action,
+                    selling_price, expected_recovery, risk_score,
+                    cvar_10, expected_expired_units, admin_username, status
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                batch_id,
+                product_name,
+                source_branch,
+                final_destination,
+                quantity,
+                "Transportation",
+                None,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                admin_username,
+                "Transfer Approved"
+            ))
+            decision_id = decision_cursor.lastrowid
+
+            source_message = (
+                f"Transfer Request TR-{request_id:03d} approved: "
+                f"Prepare {quantity} units of {product_label} (Batch {batch_id}) "
+                f"for transfer to {final_destination}."
+            )
+            destination_message = (
+                f"Incoming Transfer Request TR-{request_id:03d} approved: "
+                f"{quantity} units of {product_label} (Batch {batch_id}) "
+                f"will be transferred from {source_branch}. "
+                f"Prepare to receive and confirm the stock."
+            )
+
+            connection.execute("""
+                INSERT INTO notifications (
+                    decision_id, batch_id, target_branch,
+                    notification_type, message, transfer_request_id
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, (
+                decision_id,
+                batch_id,
+                source_branch,
+                "Source Branch",
+                source_message,
+                request_id
+            ))
+
+            connection.execute("""
+                INSERT INTO notifications (
+                    decision_id, batch_id, target_branch,
+                    notification_type, message, transfer_request_id
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, (
+                decision_id,
+                batch_id,
+                final_destination,
+                "Destination Branch",
+                destination_message,
+                request_id
+            ))
 
 
 def create_recovery_decision(
