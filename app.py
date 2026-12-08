@@ -420,10 +420,6 @@ def login_screen():
             <div class="login-hero">
                 <span class="login-tag">AI-Powered Decision Support</span>
                 <h1>Near-Expiry Inventory Recovery System</h1>
-                <p>
-                    Scenario-based Monte Carlo recovery optimization and multi-branch
-                    stock orchestration for retail operations across Mangalore.
-                </p>
             </div>
             """,
             unsafe_allow_html=True,
@@ -431,7 +427,6 @@ def login_screen():
 
         with st.form("login_form"):
             st.markdown("### Sign In to Your Workspace")
-            st.caption("Authenticate as the Main Admin or an assigned Branch Manager.")
             username = st.text_input("Username", placeholder="e.g., admin or manager1")
             password = st.text_input("Password", type="password", placeholder="Enter your password")
             submitted = st.form_submit_button("Login", width="stretch", type="primary")
@@ -449,25 +444,12 @@ def login_screen():
             else:
                 st.error("Incorrect username or password.")
 
-        with st.expander("Available System Roles & Branches"):
-            roles_df = pd.DataFrame(
-                [
-                    {
-                        "Username": uname,
-                        "Role": "Main Admin" if info["role"] == "admin" else "Branch Manager",
-                        "Assigned Branch": info["branch"] if info["branch"] else "All Branches",
-                    }
-                    for uname, info in USERS.items()
-                ]
-            )
-            st.dataframe(roles_df, width="stretch", hide_index=True)
-
 
 def render_dashboard_page(inventory, all_inventory, sales, role, assigned_branch):
     scope_badge = "Network View • All 5 Branches" if role == "admin" else f"Branch View • {assigned_branch}"
     render_page_header(
         "Operations Dashboard",
-        "Real-time visibility into near-expiry batches, shelf-life urgency, and branch exposure.",
+        "",
         badge_text=scope_badge,
     )
 
@@ -695,7 +677,7 @@ def render_dashboard_page(inventory, all_inventory, sales, role, assigned_branch
 def render_inventory_page(inventory, all_inventory, username, role, assigned_branch):
     render_page_header(
         "Inventory Management",
-        "Edit active batch levels, register new stock batches, and log daily store sales.",
+        "",
         badge_text="Full Access" if role == "admin" else f"Branch Scope • {assigned_branch}",
     )
 
@@ -1072,14 +1054,7 @@ def render_inventory_page(inventory, all_inventory, username, role, assigned_bra
 def render_recovery_analysis_page(inventory, sales):
     render_page_header(
         "Recovery Analysis",
-        "Batch-wise Monte Carlo simulation comparing Keep, Markdown, Transportation, and Distributor Return.",
-        badge_text="1,000 Scenarios • Seed 42",
-    )
-
-    st.warning(
-        "Demonstration estimates use fallback demand and assumptions "
-        "for markdown uplift, transport cost/time, and distributor refunds. "
-        "Verify actual policies before taking action."
+        "",
     )
 
     branch_filter_col, _ = st.columns([1.4, 2.6])
@@ -1549,7 +1524,7 @@ def render_recovery_analysis_page(inventory, sales):
 def render_admin_decision_center(all_inventory, sales, username, role):
     render_page_header(
         "Admin Decision Center",
-        "Review Monte Carlo recommendations, approve final recovery actions, and monitor branch execution.",
+        "",
         badge_text="Admin Governance",
     )
 
@@ -1869,7 +1844,7 @@ def render_admin_decision_center(all_inventory, sales, username, role):
 def render_notifications_page(assigned_branch):
     render_page_header(
         "My Notifications",
-        f"Approved admin directives and incoming transfer alerts for {assigned_branch} Branch.",
+        "",
         badge_text=f"Branch • {assigned_branch}",
     )
 
@@ -2083,7 +2058,7 @@ def suggest_transfer_destination(product_code, product_name, source_branch, all_
 def render_transfer_requests_page(inventory, all_inventory, sales, role, assigned_branch):
     render_page_header(
         "Inter-Branch Transfer Requests",
-        "Submit and review branch-to-branch stock transfer requests across the network.",
+        "",
         badge_text="Approval Queue • AI Destination Assist" if role == "admin" else f"Origin • {assigned_branch}",
     )
 

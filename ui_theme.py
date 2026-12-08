@@ -1020,7 +1020,6 @@ def render_top_navbar(username: str, role: str, assigned_branch: str | None, pag
                 <div class="brand-group">
                     <div>
                         <div class="brand-title">Near-Expiry Inventory Recovery</div>
-                        <div class="brand-subtitle">AI-Powered Decision Support &amp; Monte Carlo Optimization • Mangalore Network</div>
                     </div>
                 </div>
                 <div class="user-meta">
@@ -1056,20 +1055,12 @@ def render_top_navbar(username: str, role: str, assigned_branch: str | None, pag
     return st.session_state.get("current_page", pages[0])
 
 
-def render_page_header(title: str, subtitle: str, badge_text: str | None = None):
+def render_page_header(title: str, subtitle: str | None = None, badge_text: str | None = None):
     safe_title = html.escape(title)
-    safe_sub = html.escape(subtitle)
+    sub_html = f"<p>{html.escape(subtitle)}</p>" if subtitle else ""
     badge_html = f'<span class="header-badge">{html.escape(badge_text)}</span>' if badge_text else ""
     st.markdown(
-        f"""
-        <div class="page-header">
-            <div>
-                <h1>{safe_title}</h1>
-                <p>{safe_sub}</p>
-            </div>
-            {badge_html}
-        </div>
-        """,
+        f'<div class="page-header"><div><h1>{safe_title}</h1>{sub_html}</div>{badge_html}</div>',
         unsafe_allow_html=True,
     )
 
