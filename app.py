@@ -1224,10 +1224,71 @@ def render_recovery_analysis_page(inventory, sales):
     st.divider()
     render_section_header(
         "Monte Carlo Recovery Comparison & What-If Scenario Analysis",
-        "Inspect individual action simulations, risk metrics (CVaR 10%, worst case), and stress-test demand or transport costs.",
+        "Filter by branch and recommended action to inspect simulations and stress-test What-If scenarios.",
     )
 
-    for _, row in recommendations.iterrows():
+    mc_available_branches = set(recommendations["Source Branch"].astype(str).tolist())
+    if selected_branch == "All Branches":
+        mc_branch_options = BRANCHES + ["All Branches"]
+        mc_default_branch_idx = next(
+            (i for i, b in enumerate(BRANCHES) if b in mc_available_branches),
+            0,
+        )
+    else:
+        mc_branch_options = [selected_branch]
+        mc_default_branch_idx = 0
+
+    mc_col1, mc_col2 = st.columns(2)
+    with mc_col1:
+        mc_selected_branch = st.selectbox(
+            "Select Branch",
+            mc_branch_options,
+            index=mc_default_branch_idx,
+            key="recovery_mc_branch_filter",
+        )
+    with mc_col2:
+        mc_action_map = {
+            "All Actions": None,
+            "Keep": "Keep",
+            "Markdown": "Markdown",
+            "Transfer": "Transportation",
+            "Distributor Return": "Distributor Return",
+        }
+        mc_selected_action = st.selectbox(
+            "Select Recovery Action",
+            list(mc_action_map.keys()),
+            index=0,
+            key="recovery_mc_action_filter",
+        )
+
+    mc_branch_scoped = (
+        recommendations.copy()
+        if mc_selected_branch == "All Branches"
+        else recommendations[recommendations["Source Branch"] == mc_selected_branch].copy()
+    )
+    mc_action_counts = mc_branch_scoped["Recommended Action"].value_counts().to_dict()
+    st.caption(
+        f"{mc_selected_branch} batches — "
+        f"Keep: {mc_action_counts.get('Keep', 0)} • "
+        f"Markdown: {mc_action_counts.get('Markdown', 0)} • "
+        f"Transfer: {mc_action_counts.get('Transportation', 0)} • "
+        f"Distributor Return: {mc_action_counts.get('Distributor Return', 0)}"
+    )
+
+    mc_mapped_action = mc_action_map[mc_selected_action]
+    if mc_mapped_action is not None:
+        mc_filtered_recommendations = mc_branch_scoped[
+            mc_branch_scoped["Recommended Action"] == mc_mapped_action
+        ].copy()
+    else:
+        mc_filtered_recommendations = mc_branch_scoped
+
+    if mc_filtered_recommendations.empty:
+        st.info(
+            f"No batches found for {mc_selected_branch} with action '{mc_selected_action}'."
+        )
+
+    for _, row in mc_filtered_recommendations.iterrows():
         dest_label = f" → {row['Destination']}" if row["Destination"] else ""
         heading = (
             f"{row['Batch ID']} — {row['Product']} ({row['Source Branch']}, "
@@ -1342,15 +1403,22 @@ def render_recovery_analysis_page(inventory, sales):
                 0.0,
                 float(row["Predicted Daily Sales"]) * (1 + demand_change / 100),
             )
-            destination_name = row["Destination"]
-            if destination_name:
-                scenario_destination_demand, _ = estimate_daily_sales(
+            best_dest_branch = None
+            best_dest_demand = 0.0
+            for branch in BRANCHES:
+                if branch == row["Source Branch"]:
+                    continue
+                branch_demand, _ = estimate_daily_sales(
                     row["Product"],
-                    destination_name,
+                    branch,
                     sales,
                 )
-            else:
-                scenario_destination_demand = 0.0
+                if branch_demand > best_dest_demand:
+                    best_dest_branch = branch
+                    best_dest_demand = float(branch_demand)
+
+            orig_dest_demand = best_dest_demand if int(row["Days Left"]) > 1 and best_dest_branch else 0.0
+            scenario_destination_demand = best_dest_demand if int(scenario_days) > 1 and best_dest_branch else 0.0
 
             scenario_cost_per_km = max(0.0, 12 * (1 + transport_change / 100))
 
@@ -1358,7 +1426,7 @@ def render_recovery_analysis_page(inventory, sales):
             p1.metric("Scenario Daily Demand", f"{scenario_source_demand:.2f} units")
             p2.metric("Scenario Transport Cost", f"₹{scenario_cost_per_km:.2f} / km")
             p3.metric("Baseline Action", row["Recommended Action"])
-            p4.metric("Prediction Basis", row["Prediction Source"])
+            p4.metric("Best Transfer Target", f"{best_dest_branch} ({best_dest_demand:.1f}/d)" if best_dest_branch else "None")
 
             if st.button(
                 "Run What-If Simulation",
@@ -1372,7 +1440,7 @@ def render_recovery_analysis_page(inventory, sales):
                         unit_cost=float(batch_data["Unit Cost (₹)"]),
                         days_left=int(row["Days Left"]),
                         source_daily_demand=float(row["Predicted Daily Sales"]),
-                        destination_daily_demand=float(scenario_destination_demand),
+                        destination_daily_demand=float(orig_dest_demand),
                         distance_km=5,
                         cost_per_km=12,
                         handling_cost=30,
@@ -1394,9 +1462,27 @@ def render_recovery_analysis_page(inventory, sales):
                         seed=42,
                     )
 
+                def _select_mc_action(mc_rep, has_dest, days_val):
+                    feasible = [
+                        act for act, vals in mc_rep["results"].items()
+                        if vals["feasibility_rate_percent"] > 0
+                        and not (act == "Transportation" and (not has_dest or days_val <= 1))
+                    ]
+                    if not feasible:
+                        return None
+                    return max(feasible, key=lambda act: mc_rep["results"][act]["risk_score"])
+
                 st.markdown("#### Original vs What-If Results")
-                original_action = original_report["recommended_action"]
-                scenario_action = scenario_report["recommended_action"]
+                original_action = _select_mc_action(
+                    original_report,
+                    bool(best_dest_branch),
+                    int(row["Days Left"]),
+                )
+                scenario_action = _select_mc_action(
+                    scenario_report,
+                    bool(best_dest_branch),
+                    int(scenario_days),
+                )
 
                 result_columns = []
                 for action in original_report["results"]:
@@ -1427,16 +1513,27 @@ def render_recovery_analysis_page(inventory, sales):
                     },
                 )
 
+                orig_label = (
+                    f"{original_action} → {best_dest_branch}"
+                    if original_action == "Transportation" and best_dest_branch
+                    else (original_action or "No feasible action")
+                )
+                scen_label = (
+                    f"{scenario_action} → {best_dest_branch}"
+                    if scenario_action == "Transportation" and best_dest_branch
+                    else (scenario_action or "No feasible action")
+                )
+
                 r1, r2 = st.columns(2)
                 with r1:
-                    st.metric("Original Recommendation", original_action or "No feasible action")
+                    st.metric("Original Recommendation", orig_label)
                 with r2:
-                    st.metric("What-If Recommendation", scenario_action or "No feasible action")
+                    st.metric("What-If Recommendation", scen_label)
 
                 if original_action == scenario_action:
                     st.success("The recommended action remains the same under the changed conditions.")
                 else:
-                    st.warning(f"The recommendation changed from {original_action} to {scenario_action}.")
+                    st.warning(f"The recommendation changed from {orig_label} to {scen_label}.")
 
                 st.plotly_chart(
                     build_whatif_comparison_chart(comparison_df),
