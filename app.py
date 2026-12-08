@@ -1512,10 +1512,68 @@ def render_admin_decision_center(all_inventory, sales, username, role):
     else:
         render_section_header(
             "Batches Awaiting Admin Decision",
-            "Compare simulation outcomes, override or confirm the recommended action, and notify branch managers.",
+            "Filter by branch and recommended recovery action to review and approve matching products.",
         )
 
-        for _, row in recommendations.iterrows():
+        available_branches = set(recommendations["Source Branch"].astype(str).tolist())
+        branch_filter_options = BRANCHES + ["All Branches"]
+        default_branch_idx = next(
+            (i for i, b in enumerate(BRANCHES) if b in available_branches),
+            0,
+        )
+
+        filter_col1, filter_col2 = st.columns(2)
+        with filter_col1:
+            selected_branch_filter = st.selectbox(
+                "Select Branch",
+                branch_filter_options,
+                index=default_branch_idx,
+                key="admin_decision_branch_filter",
+            )
+        with filter_col2:
+            action_filter_map = {
+                "All Actions": None,
+                "Keep": "Keep",
+                "Markdown": "Markdown",
+                "Transfer": "Transportation",
+                "Distributor Return": "Distributor Return",
+            }
+            selected_action_filter = st.selectbox(
+                "Select Recovery Action",
+                list(action_filter_map.keys()),
+                index=0,
+                key="admin_decision_action_filter",
+            )
+
+        branch_scoped = (
+            recommendations.copy()
+            if selected_branch_filter == "All Branches"
+            else recommendations[recommendations["Source Branch"] == selected_branch_filter].copy()
+        )
+        action_counts = branch_scoped["Recommended Action"].value_counts().to_dict()
+        st.caption(
+            f"{selected_branch_filter} queue — "
+            f"Keep: {action_counts.get('Keep', 0)} • "
+            f"Markdown: {action_counts.get('Markdown', 0)} • "
+            f"Transfer: {action_counts.get('Transportation', 0)} • "
+            f"Distributor Return: {action_counts.get('Distributor Return', 0)}"
+        )
+
+        mapped_action = action_filter_map[selected_action_filter]
+        if mapped_action is not None:
+            filtered_recommendations = branch_scoped[
+                branch_scoped["Recommended Action"] == mapped_action
+            ].copy()
+        else:
+            filtered_recommendations = branch_scoped
+
+        if filtered_recommendations.empty:
+            st.info(
+                f"No batches awaiting admin decision for {selected_branch_filter} "
+                f"with action '{selected_action_filter}'."
+            )
+
+        for _, row in filtered_recommendations.iterrows():
             batch_id = str(row["Batch ID"])
             product = str(row["Product"])
             source_branch = str(row["Source Branch"])
