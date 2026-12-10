@@ -231,6 +231,17 @@ def initialise_data():
                     selling_price=float(item["Selling Price (₹)"])
                 )
 
+        with get_connection() as connection:
+            has_demo = connection.execute(
+                "SELECT 1 FROM inventory WHERE is_demo = 1 LIMIT 1"
+            ).fetchone()
+
+        if not has_demo:
+            from generate_demo_data import build_demo_dataset, sync_to_database
+
+            demo_inv_rows, demo_sales_rows = build_demo_dataset()
+            sync_to_database(demo_inv_rows, demo_sales_rows)
+
         st.session_state.inventory_migration_done = True
 
     if "inventory" not in st.session_state or "sales" not in st.session_state or "batch_meta" not in st.session_state:
