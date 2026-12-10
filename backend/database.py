@@ -1,4 +1,5 @@
 
+import json
 import sqlite3
 from pathlib import Path
 
@@ -36,10 +37,25 @@ def initialize_database():
             ).fetchall()
         }
 
-        if "product_code" not in inventory_columns:
-            connection.execute(
-                "ALTER TABLE inventory ADD COLUMN product_code TEXT"
-            )
+        inventory_migrations = {
+            "product_code": "TEXT",
+            "branch_id": "TEXT DEFAULT ''",
+            "manufacture_date": "TEXT DEFAULT ''",
+            "expiry_date": "TEXT DEFAULT ''",
+            "shelf_life_days": "INTEGER DEFAULT 0",
+            "supplier_name": "TEXT DEFAULT ''",
+            "return_accepted": "INTEGER DEFAULT 1",
+            "return_recovery_rate": "REAL DEFAULT 0.50",
+            "transfer_eligible": "INTEGER DEFAULT 1",
+            "condition_status": "TEXT DEFAULT 'Good'",
+            "is_demo": "INTEGER DEFAULT 0",
+        }
+
+        for column, definition in inventory_migrations.items():
+            if column not in inventory_columns:
+                connection.execute(
+                    f"ALTER TABLE inventory ADD COLUMN {column} {definition}"
+                )
 
         connection.execute("""
             CREATE TABLE IF NOT EXISTS sales (
@@ -50,6 +66,23 @@ def initialize_database():
                 units_sold INTEGER NOT NULL CHECK (units_sold >= 0)
             )
         """)
+
+        sales_columns = {
+            row["name"] for row in connection.execute(
+                "PRAGMA table_info(sales)"
+            ).fetchall()
+        }
+
+        sales_migrations = {
+            "product_code": "TEXT DEFAULT ''",
+            "is_demo": "INTEGER DEFAULT 0",
+        }
+
+        for column, definition in sales_migrations.items():
+            if column not in sales_columns:
+                connection.execute(
+                    f"ALTER TABLE sales ADD COLUMN {column} {definition}"
+                )
 
         connection.execute("""
             CREATE TABLE IF NOT EXISTS transfer_requests (
@@ -142,7 +175,9 @@ def initialize_database():
             "expected_expired_units": "REAL DEFAULT 0",
             "admin_username": "TEXT",
             "status": "TEXT NOT NULL DEFAULT 'Approved'",
-            "created_at": "TEXT"
+            "created_at": "TEXT",
+            "allocation_breakdown": "TEXT DEFAULT ''",
+            "inventory_applied": "INTEGER DEFAULT 0",
         }
 
         for column, definition in recovery_migrations.items():
@@ -205,15 +240,28 @@ def add_inventory_item(
     days_left,
     unit_cost,
     selling_price,
-    product_code=None
+    product_code=None,
+    branch_id="",
+    manufacture_date="",
+    expiry_date="",
+    shelf_life_days=0,
+    supplier_name="",
+    return_accepted=1,
+    return_recovery_rate=0.50,
+    transfer_eligible=1,
+    condition_status="Good",
+    is_demo=0,
 ):
     with get_connection() as connection:
         connection.execute("""
             INSERT INTO inventory (
                 batch_id, product_code, product_name, branch,
-                quantity, days_left, unit_cost, selling_price
+                quantity, days_left, unit_cost, selling_price,
+                branch_id, manufacture_date, expiry_date, shelf_life_days,
+                supplier_name, return_accepted, return_recovery_rate,
+                transfer_eligible, condition_status, is_demo
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             batch_id,
             product_code,
@@ -222,7 +270,17 @@ def add_inventory_item(
             quantity,
             days_left,
             unit_cost,
-            selling_price
+            selling_price,
+            branch_id,
+            manufacture_date,
+            expiry_date,
+            int(shelf_life_days or 0),
+            supplier_name,
+            int(bool(return_accepted)),
+            float(return_recovery_rate),
+            int(bool(transfer_eligible)),
+            condition_status or "Good",
+            int(bool(is_demo)),
         ))
 
 
@@ -245,14 +303,21 @@ def get_inventory_by_branch(branch):
         return [dict(row) for row in rows]
 
 
-def add_sales_record(product_name, branch, sale_date, units_sold):
+def add_sales_record(
+    product_name,
+    branch,
+    sale_date,
+    units_sold,
+    product_code="",
+    is_demo=0,
+):
     with get_connection() as connection:
         connection.execute("""
             INSERT INTO sales (
-                product_name, branch, sale_date, units_sold
+                product_name, branch, sale_date, units_sold, product_code, is_demo
             )
-            VALUES (?, ?, ?, ?)
-        """, (product_name, branch, sale_date, units_sold))
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (product_name, branch, sale_date, units_sold, product_code, int(bool(is_demo))))
 
 
 def get_all_sales():
@@ -484,6 +549,109 @@ def create_notification(
         return cursor.lastrowid
 
 
+BRANCH_NAME_TO_ID = {
+    "Hampankatta": "BR001",
+    "Kadri": "BR002",
+    "Bejai": "BR003",
+    "Kankanady": "BR004",
+    "Urwa": "BR005",
+}
+
+
+def _deduct_source_stock(connection, batch_id, source_branch, deduct_qty):
+    """Deduct stock safely from a branch batch without dropping below zero."""
+    qty_to_remove = max(0, int(deduct_qty))
+    if qty_to_remove <= 0:
+        return 0
+    row = connection.execute(
+        "SELECT id, quantity FROM inventory WHERE batch_id = ? AND branch = ?",
+        (batch_id, source_branch),
+    ).fetchone()
+    if not row:
+        row = connection.execute(
+            "SELECT id, quantity FROM inventory WHERE batch_id = ?",
+            (batch_id,),
+        ).fetchone()
+    if not row:
+        return 0
+    actual_deduct = min(int(row["quantity"]), qty_to_remove)
+    if actual_deduct > 0:
+        connection.execute(
+            "UPDATE inventory SET quantity = quantity - ? WHERE id = ?",
+            (actual_deduct, row["id"]),
+        )
+    return actual_deduct
+
+
+def _transfer_stock(connection, batch_id, source_branch, destination_branch, transfer_qty):
+    """Transfer units from source batch to destination branch preserving batch metadata."""
+    qty_req = max(0, int(transfer_qty))
+    if qty_req <= 0 or not destination_branch or destination_branch == source_branch:
+        return 0
+
+    src = connection.execute(
+        "SELECT * FROM inventory WHERE batch_id = ? AND branch = ?",
+        (batch_id, source_branch),
+    ).fetchone()
+    if not src:
+        return 0
+
+    actual_qty = min(int(src["quantity"]), qty_req)
+    if actual_qty <= 0:
+        return 0
+
+    connection.execute(
+        "UPDATE inventory SET quantity = quantity - ? WHERE id = ?",
+        (actual_qty, src["id"]),
+    )
+
+    dest_branch_id = BRANCH_NAME_TO_ID.get(destination_branch, "")
+    dest_tag = f"{batch_id}-TRF-{dest_branch_id or destination_branch[:3].upper()}"
+    existing_dest = connection.execute(
+        "SELECT id FROM inventory WHERE batch_id = ? AND branch = ?",
+        (dest_tag, destination_branch),
+    ).fetchone()
+
+    if existing_dest:
+        connection.execute(
+            "UPDATE inventory SET quantity = quantity + ? WHERE id = ?",
+            (actual_qty, existing_dest["id"]),
+        )
+    else:
+        src_keys = src.keys()
+        connection.execute("""
+            INSERT INTO inventory (
+                batch_id, product_code, product_name, branch,
+                quantity, days_left, unit_cost, selling_price,
+                branch_id, manufacture_date, expiry_date, shelf_life_days,
+                supplier_name, return_accepted, return_recovery_rate,
+                transfer_eligible, condition_status, is_demo
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            dest_tag,
+            src["product_code"],
+            src["product_name"],
+            destination_branch,
+            actual_qty,
+            src["days_left"],
+            src["unit_cost"],
+            src["selling_price"],
+            dest_branch_id,
+            src["manufacture_date"] if "manufacture_date" in src_keys else "",
+            src["expiry_date"] if "expiry_date" in src_keys else "",
+            src["shelf_life_days"] if "shelf_life_days" in src_keys else 0,
+            src["supplier_name"] if "supplier_name" in src_keys else "",
+            src["return_accepted"] if "return_accepted" in src_keys else 1,
+            src["return_recovery_rate"] if "return_recovery_rate" in src_keys else 0.50,
+            src["transfer_eligible"] if "transfer_eligible" in src_keys else 1,
+            src["condition_status"] if "condition_status" in src_keys else "Good",
+            src["is_demo"] if "is_demo" in src_keys else 0,
+        ))
+
+    return actual_qty
+
+
 def approve_recovery_decision(
     batch_id,
     product_name,
@@ -496,38 +664,69 @@ def approve_recovery_decision(
     risk_score,
     cvar_10,
     expected_expired_units,
-    admin_username
+    admin_username,
+    allocation_breakdown=None,
 ):
     valid_actions = [
         "Keep",
         "Markdown",
         "Transportation",
-        "Distributor Return"
+        "Distributor Return",
+        "No Feasible Recovery",
+        "Partial Allocation",
     ]
 
     if action not in valid_actions:
         raise ValueError("Invalid recovery action")
 
-    if action == "Transportation":
+    alloc_dict = {}
+    if isinstance(allocation_breakdown, dict):
+        alloc_dict = {str(k): int(v) for k, v in allocation_breakdown.items() if int(v) > 0}
+    elif isinstance(allocation_breakdown, str) and allocation_breakdown.strip():
+        alloc_dict = {str(k): int(v) for k, v in json.loads(allocation_breakdown).items() if int(v) > 0}
+
+    alloc_json = json.dumps(alloc_dict) if alloc_dict else ""
+    transfer_qty = int(alloc_dict.get("Transportation", 0)) if action == "Partial Allocation" else (int(quantity) if action == "Transportation" else 0)
+
+    if action == "Transportation" or (action == "Partial Allocation" and transfer_qty > 0):
         if not destination_branch:
             raise ValueError("Destination branch is required")
         if destination_branch == source_branch:
             raise ValueError("Destination cannot be the source branch")
 
     with get_connection() as connection:
+        inventory_applied = 0
+        if action in ("Distributor Return", "No Feasible Recovery"):
+            _deduct_source_stock(connection, batch_id, source_branch, quantity)
+            inventory_applied = 1
+        elif action == "Keep" or action == "Markdown":
+            inventory_applied = 1
+        elif action == "Partial Allocation":
+            immediate_deduct = (
+                int(alloc_dict.get("Distributor Return", 0))
+                + int(alloc_dict.get("No Feasible Recovery", 0))
+                + int(alloc_dict.get("Unallocated", 0))
+            )
+            if immediate_deduct > 0:
+                _deduct_source_stock(connection, batch_id, source_branch, immediate_deduct)
+            if transfer_qty <= 0:
+                inventory_applied = 1
+
         cursor = connection.execute("""
             INSERT INTO recovery_decisions (
                 batch_id, product_name, source_branch,
                 destination_branch, quantity, action,
                 selling_price, expected_recovery, risk_score,
-                cvar_10, expected_expired_units, admin_username
+                cvar_10, expected_expired_units, admin_username,
+                allocation_breakdown, inventory_applied
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             batch_id, product_name, source_branch,
             destination_branch, quantity, action,
             selling_price, expected_recovery, risk_score,
-            cvar_10, expected_expired_units, admin_username
+            cvar_10, expected_expired_units, admin_username,
+            alloc_json, inventory_applied,
         ))
 
         decision_id = cursor.lastrowid
@@ -550,10 +749,22 @@ def approve_recovery_decision(
                 f"from batch {batch_id} for transfer to "
                 f"{destination_branch}."
             )
-        else:
+        elif action == "Distributor Return":
             message = (
                 f"Prepare {quantity} units of {product_name} "
                 f"from batch {batch_id} for distributor return."
+            )
+        elif action == "No Feasible Recovery":
+            message = (
+                f"Admin recorded DISPOSITION / WRITE-OFF for {product_name} "
+                f"(Batch {batch_id}, {quantity} units): No feasible recovery action."
+            )
+        else:
+            split_parts = ", ".join(f"{act}: {cnt}" for act, cnt in alloc_dict.items())
+            dest_note = f" (Transfer destination: {destination_branch})" if transfer_qty > 0 and destination_branch else ""
+            message = (
+                f"Admin approved PARTIAL ALLOCATION for {product_name} "
+                f"(Batch {batch_id}, {quantity} units): {split_parts}{dest_note}."
             )
 
         connection.execute("""
@@ -567,9 +778,9 @@ def approve_recovery_decision(
             "Source Branch", message
         ))
 
-        if action == "Transportation":
+        if transfer_qty > 0 and destination_branch:
             destination_message = (
-                f"Incoming stock notification: {quantity} units "
+                f"Incoming stock notification: {transfer_qty} units "
                 f"of {product_name}, batch {batch_id}, "
                 f"will be transferred from {source_branch}. "
                 f"Prepare to receive and confirm the stock."
@@ -633,12 +844,50 @@ def update_notification_status(notification_id, status):
         raise ValueError("Invalid notification status")
 
     with get_connection() as connection:
+        notif = connection.execute(
+            "SELECT * FROM notifications WHERE id = ?",
+            (notification_id,),
+        ).fetchone()
+        if not notif:
+            raise ValueError("Notification not found")
+
         connection.execute("""
             UPDATE notifications
             SET status = ?,
                 updated_at = CURRENT_TIMESTAMP
             WHERE id = ?
         """, (status, notification_id))
+
+        if status == "Completed" and notif["decision_id"]:
+            decision = connection.execute(
+                "SELECT * FROM recovery_decisions WHERE id = ?",
+                (notif["decision_id"],),
+            ).fetchone()
+            if decision:
+                dec_keys = decision.keys()
+                applied = int(decision["inventory_applied"]) if "inventory_applied" in dec_keys and decision["inventory_applied"] is not None else 0
+                if applied == 0:
+                    action_name = decision["action"]
+                    dest_branch = decision["destination_branch"]
+                    transfer_qty = 0
+                    if action_name == "Transportation":
+                        transfer_qty = int(decision["quantity"])
+                    elif action_name == "Partial Allocation":
+                        raw_alloc = decision["allocation_breakdown"] if "allocation_breakdown" in dec_keys else ""
+                        if raw_alloc:
+                            transfer_qty = int(json.loads(raw_alloc).get("Transportation", 0))
+                    if transfer_qty > 0 and dest_branch:
+                        _transfer_stock(
+                            connection,
+                            decision["batch_id"],
+                            decision["source_branch"],
+                            dest_branch,
+                            transfer_qty,
+                        )
+                        connection.execute(
+                            "UPDATE recovery_decisions SET inventory_applied = 1 WHERE id = ?",
+                            (decision["id"],),
+                        )
 
 
 def create_admin_instruction_table():

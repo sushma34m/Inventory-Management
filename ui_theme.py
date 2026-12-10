@@ -53,6 +53,22 @@ ACTION_STYLES = {
         "color": "#F87171",
         "desc": "Return near-expiry stock for supplier refund",
     },
+    "Partial Allocation": {
+        "bg": "rgba(56, 189, 248, 0.16)",
+        "fg": "#38BDF8",
+        "border": "rgba(56, 189, 248, 0.45)",
+        "icon": "⊞",
+        "color": "#38BDF8",
+        "desc": "Split batch units across feasible recovery actions",
+    },
+    "No Feasible Recovery": {
+        "bg": "rgba(148, 163, 184, 0.16)",
+        "fg": "#CBD5E1",
+        "border": "rgba(148, 163, 184, 0.42)",
+        "icon": "⊘",
+        "color": "#94A3B8",
+        "desc": "Expired/damaged or non-recoverable — log disposition",
+    },
 }
 
 STATUS_STYLES = {
@@ -1106,8 +1122,12 @@ def render_kpi_cards(items: list[dict]):
 
 
 def render_strategy_cards(recommendations: pd.DataFrame):
-    """Render dark visual summary cards for Keep, Markdown, Transportation, and Distributor Return."""
+    """Render dark visual summary cards for all active recovery strategies."""
     actions = ["Keep", "Markdown", "Transportation", "Distributor Return"]
+    if "Partial Allocation" in set(recommendations["Recommended Action"].astype(str)):
+        actions.append("Partial Allocation")
+    if "No Feasible Recovery" in set(recommendations["Recommended Action"].astype(str)):
+        actions.append("No Feasible Recovery")
     cards = []
     for act in actions:
         style = ACTION_STYLES[act]

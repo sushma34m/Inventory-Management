@@ -1,0 +1,351 @@
+Date,Product Code,Product,Branch,Units Sold
+2026-11-26,PROD001,Sunfeast Dark Fantasy Choco Fills,Kankanady,1
+2026-11-27,PROD001,Sunfeast Dark Fantasy Choco Fills,Kankanady,1
+2026-11-28,PROD001,Sunfeast Dark Fantasy Choco Fills,Kankanady,1
+2026-11-29,PROD001,Sunfeast Dark Fantasy Choco Fills,Kankanady,1
+2026-11-30,PROD001,Sunfeast Dark Fantasy Choco Fills,Kankanady,1
+2026-12-01,PROD001,Sunfeast Dark Fantasy Choco Fills,Kankanady,1
+2026-12-02,PROD001,Sunfeast Dark Fantasy Choco Fills,Kankanady,1
+2026-12-03,PROD001,Sunfeast Dark Fantasy Choco Fills,Kankanady,1
+2026-12-04,PROD001,Sunfeast Dark Fantasy Choco Fills,Kankanady,1
+2026-12-05,PROD001,Sunfeast Dark Fantasy Choco Fills,Kankanady,1
+2026-12-06,PROD001,Sunfeast Dark Fantasy Choco Fills,Kankanady,1
+2026-12-07,PROD001,Sunfeast Dark Fantasy Choco Fills,Kankanady,1
+2026-12-08,PROD001,Sunfeast Dark Fantasy Choco Fills,Kankanady,1
+2026-12-09,PROD001,Sunfeast Dark Fantasy Choco Fills,Kankanady,1
+2026-11-26,PROD002,Sunfeast Dark Fantasy Bourbon,Kankanady,0
+2026-11-27,PROD002,Sunfeast Dark Fantasy Bourbon,Kankanady,1
+2026-11-28,PROD002,Sunfeast Dark Fantasy Bourbon,Kankanady,1
+2026-11-29,PROD002,Sunfeast Dark Fantasy Bourbon,Kankanady,1
+2026-11-30,PROD002,Sunfeast Dark Fantasy Bourbon,Kankanady,1
+2026-12-01,PROD002,Sunfeast Dark Fantasy Bourbon,Kankanady,1
+2026-12-02,PROD002,Sunfeast Dark Fantasy Bourbon,Kankanady,1
+2026-12-03,PROD002,Sunfeast Dark Fantasy Bourbon,Kankanady,0
+2026-12-04,PROD002,Sunfeast Dark Fantasy Bourbon,Kankanady,1
+2026-12-05,PROD002,Sunfeast Dark Fantasy Bourbon,Kankanady,1
+2026-12-06,PROD002,Sunfeast Dark Fantasy Bourbon,Kankanady,1
+2026-12-07,PROD002,Sunfeast Dark Fantasy Bourbon,Kankanady,0
+2026-12-08,PROD002,Sunfeast Dark Fantasy Bourbon,Kankanady,1
+2026-12-09,PROD002,Sunfeast Dark Fantasy Bourbon,Kankanady,1
+2026-11-26,PROD004,Britannia Good Day Cashew,Kankanady,1
+2026-11-27,PROD004,Britannia Good Day Cashew,Kankanady,1
+2026-11-28,PROD004,Britannia Good Day Cashew,Kankanady,1
+2026-11-29,PROD004,Britannia Good Day Cashew,Kankanady,1
+2026-11-30,PROD004,Britannia Good Day Cashew,Kankanady,1
+2026-12-01,PROD004,Britannia Good Day Cashew,Kankanady,1
+2026-12-02,PROD004,Britannia Good Day Cashew,Kankanady,2
+2026-12-03,PROD004,Britannia Good Day Cashew,Kankanady,1
+2026-12-04,PROD004,Britannia Good Day Cashew,Kankanady,1
+2026-12-05,PROD004,Britannia Good Day Cashew,Kankanady,1
+2026-12-06,PROD004,Britannia Good Day Cashew,Kankanady,1
+2026-12-07,PROD004,Britannia Good Day Cashew,Kankanady,1
+2026-12-08,PROD004,Britannia Good Day Cashew,Kankanady,1
+2026-12-09,PROD004,Britannia Good Day Cashew,Kankanady,1
+2026-11-26,PROD005,Britannia Treat Chocolate,Kankanady,2
+2026-11-27,PROD005,Britannia Treat Chocolate,Kankanady,1
+2026-11-28,PROD005,Britannia Treat Chocolate,Kankanady,1
+2026-11-29,PROD005,Britannia Treat Chocolate,Kankanady,1
+2026-11-30,PROD005,Britannia Treat Chocolate,Kankanady,2
+2026-12-01,PROD005,Britannia Treat Chocolate,Kankanady,2
+2026-12-02,PROD005,Britannia Treat Chocolate,Kankanady,2
+2026-12-03,PROD005,Britannia Treat Chocolate,Kankanady,1
+2026-12-04,PROD005,Britannia Treat Chocolate,Kankanady,2
+2026-12-05,PROD005,Britannia Treat Chocolate,Kankanady,1
+2026-12-06,PROD005,Britannia Treat Chocolate,Kankanady,1
+2026-12-07,PROD005,Britannia Treat Chocolate,Kankanady,2
+2026-12-08,PROD005,Britannia Treat Chocolate,Kankanady,2
+2026-12-09,PROD005,Britannia Treat Chocolate,Kankanady,2
+2026-11-26,PROD006,Britannia Treat Jim Jam,Kankanady,2
+2026-11-27,PROD006,Britannia Treat Jim Jam,Kankanady,2
+2026-11-28,PROD006,Britannia Treat Jim Jam,Kankanady,2
+2026-11-29,PROD006,Britannia Treat Jim Jam,Kankanady,2
+2026-11-30,PROD006,Britannia Treat Jim Jam,Kankanady,3
+2026-12-01,PROD006,Britannia Treat Jim Jam,Kankanady,4
+2026-12-02,PROD006,Britannia Treat Jim Jam,Kankanady,3
+2026-12-03,PROD006,Britannia Treat Jim Jam,Kankanady,2
+2026-12-04,PROD006,Britannia Treat Jim Jam,Kankanady,2
+2026-12-05,PROD006,Britannia Treat Jim Jam,Kankanady,2
+2026-12-06,PROD006,Britannia Treat Jim Jam,Kankanady,3
+2026-12-07,PROD006,Britannia Treat Jim Jam,Kankanady,2
+2026-12-08,PROD006,Britannia Treat Jim Jam,Kankanady,2
+2026-12-09,PROD006,Britannia Treat Jim Jam,Kankanady,3
+2026-11-26,PROD007,Cadbury Oreo Original,Kankanady,3
+2026-11-27,PROD007,Cadbury Oreo Original,Kankanady,2
+2026-11-28,PROD007,Cadbury Oreo Original,Kankanady,2
+2026-11-29,PROD007,Cadbury Oreo Original,Kankanady,4
+2026-11-30,PROD007,Cadbury Oreo Original,Kankanady,4
+2026-12-01,PROD007,Cadbury Oreo Original,Kankanady,3
+2026-12-02,PROD007,Cadbury Oreo Original,Kankanady,5
+2026-12-03,PROD007,Cadbury Oreo Original,Kankanady,2
+2026-12-04,PROD007,Cadbury Oreo Original,Kankanady,3
+2026-12-05,PROD007,Cadbury Oreo Original,Kankanady,3
+2026-12-06,PROD007,Cadbury Oreo Original,Kankanady,3
+2026-12-07,PROD007,Cadbury Oreo Original,Kankanady,3
+2026-12-08,PROD007,Cadbury Oreo Original,Kankanady,3
+2026-12-09,PROD007,Cadbury Oreo Original,Kankanady,3
+2026-11-26,PROD008,Cadbury Oreo Choco Creme,Kankanady,1
+2026-11-27,PROD008,Cadbury Oreo Choco Creme,Kankanady,1
+2026-11-28,PROD008,Cadbury Oreo Choco Creme,Kankanady,0
+2026-11-29,PROD008,Cadbury Oreo Choco Creme,Kankanady,1
+2026-11-30,PROD008,Cadbury Oreo Choco Creme,Kankanady,1
+2026-12-01,PROD008,Cadbury Oreo Choco Creme,Kankanady,1
+2026-12-02,PROD008,Cadbury Oreo Choco Creme,Kankanady,0
+2026-12-03,PROD008,Cadbury Oreo Choco Creme,Kankanady,1
+2026-12-04,PROD008,Cadbury Oreo Choco Creme,Kankanady,1
+2026-12-05,PROD008,Cadbury Oreo Choco Creme,Kankanady,0
+2026-12-06,PROD008,Cadbury Oreo Choco Creme,Kankanady,0
+2026-12-07,PROD008,Cadbury Oreo Choco Creme,Kankanady,1
+2026-12-08,PROD008,Cadbury Oreo Choco Creme,Kankanady,1
+2026-12-09,PROD008,Cadbury Oreo Choco Creme,Kankanady,0
+2026-11-26,PROD009,Parle-G Gold,Kankanady,1
+2026-11-27,PROD009,Parle-G Gold,Kankanady,1
+2026-11-28,PROD009,Parle-G Gold,Kankanady,1
+2026-11-29,PROD009,Parle-G Gold,Kankanady,1
+2026-11-30,PROD009,Parle-G Gold,Kankanady,1
+2026-12-01,PROD009,Parle-G Gold,Kankanady,2
+2026-12-02,PROD009,Parle-G Gold,Kankanady,2
+2026-12-03,PROD009,Parle-G Gold,Kankanady,1
+2026-12-04,PROD009,Parle-G Gold,Kankanady,1
+2026-12-05,PROD009,Parle-G Gold,Kankanady,1
+2026-12-06,PROD009,Parle-G Gold,Kankanady,1
+2026-12-07,PROD009,Parle-G Gold,Kankanady,1
+2026-12-08,PROD009,Parle-G Gold,Kankanady,1
+2026-12-09,PROD009,Parle-G Gold,Kankanady,1
+2026-11-26,PROD010,Sunfeast Mom's Magic Cashew & Almond,Kankanady,1
+2026-11-27,PROD010,Sunfeast Mom's Magic Cashew & Almond,Kankanady,2
+2026-11-28,PROD010,Sunfeast Mom's Magic Cashew & Almond,Kankanady,1
+2026-11-29,PROD010,Sunfeast Mom's Magic Cashew & Almond,Kankanady,2
+2026-11-30,PROD010,Sunfeast Mom's Magic Cashew & Almond,Kankanady,2
+2026-12-01,PROD010,Sunfeast Mom's Magic Cashew & Almond,Kankanady,2
+2026-12-02,PROD010,Sunfeast Mom's Magic Cashew & Almond,Kankanady,2
+2026-12-03,PROD010,Sunfeast Mom's Magic Cashew & Almond,Kankanady,1
+2026-12-04,PROD010,Sunfeast Mom's Magic Cashew & Almond,Kankanady,2
+2026-12-05,PROD010,Sunfeast Mom's Magic Cashew & Almond,Kankanady,2
+2026-12-06,PROD010,Sunfeast Mom's Magic Cashew & Almond,Kankanady,1
+2026-12-07,PROD010,Sunfeast Mom's Magic Cashew & Almond,Kankanady,2
+2026-12-08,PROD010,Sunfeast Mom's Magic Cashew & Almond,Kankanady,3
+2026-12-09,PROD010,Sunfeast Mom's Magic Cashew & Almond,Kankanady,2
+2026-11-26,PROD011,Cadbury Dairy Milk Silk Roast Almond,Kankanady,2
+2026-11-27,PROD011,Cadbury Dairy Milk Silk Roast Almond,Kankanady,2
+2026-11-28,PROD011,Cadbury Dairy Milk Silk Roast Almond,Kankanady,2
+2026-11-29,PROD011,Cadbury Dairy Milk Silk Roast Almond,Kankanady,2
+2026-11-30,PROD011,Cadbury Dairy Milk Silk Roast Almond,Kankanady,3
+2026-12-01,PROD011,Cadbury Dairy Milk Silk Roast Almond,Kankanady,3
+2026-12-02,PROD011,Cadbury Dairy Milk Silk Roast Almond,Kankanady,2
+2026-12-03,PROD011,Cadbury Dairy Milk Silk Roast Almond,Kankanady,3
+2026-12-04,PROD011,Cadbury Dairy Milk Silk Roast Almond,Kankanady,2
+2026-12-05,PROD011,Cadbury Dairy Milk Silk Roast Almond,Kankanady,3
+2026-12-06,PROD011,Cadbury Dairy Milk Silk Roast Almond,Kankanady,2
+2026-12-07,PROD011,Cadbury Dairy Milk Silk Roast Almond,Kankanady,3
+2026-12-08,PROD011,Cadbury Dairy Milk Silk Roast Almond,Kankanady,3
+2026-12-09,PROD011,Cadbury Dairy Milk Silk Roast Almond,Kankanady,3
+2026-11-26,PROD013,Cadbury 5 Star,Kankanady,4
+2026-11-27,PROD013,Cadbury 5 Star,Kankanady,4
+2026-11-28,PROD013,Cadbury 5 Star,Kankanady,2
+2026-11-29,PROD013,Cadbury 5 Star,Kankanady,3
+2026-11-30,PROD013,Cadbury 5 Star,Kankanady,3
+2026-12-01,PROD013,Cadbury 5 Star,Kankanady,5
+2026-12-02,PROD013,Cadbury 5 Star,Kankanady,3
+2026-12-03,PROD013,Cadbury 5 Star,Kankanady,2
+2026-12-04,PROD013,Cadbury 5 Star,Kankanady,2
+2026-12-05,PROD013,Cadbury 5 Star,Kankanady,4
+2026-12-06,PROD013,Cadbury 5 Star,Kankanady,3
+2026-12-07,PROD013,Cadbury 5 Star,Kankanady,2
+2026-12-08,PROD013,Cadbury 5 Star,Kankanady,4
+2026-12-09,PROD013,Cadbury 5 Star,Kankanady,3
+2026-11-26,PROD014,Cadbury Perk,Kankanady,0
+2026-11-27,PROD014,Cadbury Perk,Kankanady,0
+2026-11-28,PROD014,Cadbury Perk,Kankanady,0
+2026-11-29,PROD014,Cadbury Perk,Kankanady,0
+2026-11-30,PROD014,Cadbury Perk,Kankanady,0
+2026-12-01,PROD014,Cadbury Perk,Kankanady,0
+2026-12-02,PROD014,Cadbury Perk,Kankanady,0
+2026-12-03,PROD014,Cadbury Perk,Kankanady,0
+2026-12-04,PROD014,Cadbury Perk,Kankanady,0
+2026-12-05,PROD014,Cadbury Perk,Kankanady,0
+2026-12-06,PROD014,Cadbury Perk,Kankanady,0
+2026-12-07,PROD014,Cadbury Perk,Kankanady,0
+2026-12-08,PROD014,Cadbury Perk,Kankanady,0
+2026-12-09,PROD014,Cadbury Perk,Kankanady,0
+2026-11-26,PROD016,Nestlé Munch,Kankanady,1
+2026-11-27,PROD016,Nestlé Munch,Kankanady,1
+2026-11-28,PROD016,Nestlé Munch,Kankanady,1
+2026-11-29,PROD016,Nestlé Munch,Kankanady,1
+2026-11-30,PROD016,Nestlé Munch,Kankanady,1
+2026-12-01,PROD016,Nestlé Munch,Kankanady,2
+2026-12-02,PROD016,Nestlé Munch,Kankanady,1
+2026-12-03,PROD016,Nestlé Munch,Kankanady,1
+2026-12-04,PROD016,Nestlé Munch,Kankanady,1
+2026-12-05,PROD016,Nestlé Munch,Kankanady,1
+2026-12-06,PROD016,Nestlé Munch,Kankanady,1
+2026-12-07,PROD016,Nestlé Munch,Kankanady,1
+2026-12-08,PROD016,Nestlé Munch,Kankanady,1
+2026-12-09,PROD016,Nestlé Munch,Kankanady,2
+2026-11-26,PROD017,Ferrero Rocher,Kankanady,0
+2026-11-27,PROD017,Ferrero Rocher,Kankanady,0
+2026-11-28,PROD017,Ferrero Rocher,Kankanady,0
+2026-11-29,PROD017,Ferrero Rocher,Kankanady,0
+2026-11-30,PROD017,Ferrero Rocher,Kankanady,0
+2026-12-01,PROD017,Ferrero Rocher,Kankanady,0
+2026-12-02,PROD017,Ferrero Rocher,Kankanady,0
+2026-12-03,PROD017,Ferrero Rocher,Kankanady,0
+2026-12-04,PROD017,Ferrero Rocher,Kankanady,0
+2026-12-05,PROD017,Ferrero Rocher,Kankanady,0
+2026-12-06,PROD017,Ferrero Rocher,Kankanady,0
+2026-12-07,PROD017,Ferrero Rocher,Kankanady,0
+2026-12-08,PROD017,Ferrero Rocher,Kankanady,0
+2026-12-09,PROD017,Ferrero Rocher,Kankanady,0
+2026-11-26,PROD018,Cadbury Gems,Kankanady,0
+2026-11-27,PROD018,Cadbury Gems,Kankanady,0
+2026-11-28,PROD018,Cadbury Gems,Kankanady,0
+2026-11-29,PROD018,Cadbury Gems,Kankanady,0
+2026-11-30,PROD018,Cadbury Gems,Kankanady,0
+2026-12-01,PROD018,Cadbury Gems,Kankanady,0
+2026-12-02,PROD018,Cadbury Gems,Kankanady,0
+2026-12-03,PROD018,Cadbury Gems,Kankanady,0
+2026-12-04,PROD018,Cadbury Gems,Kankanady,0
+2026-12-05,PROD018,Cadbury Gems,Kankanady,0
+2026-12-06,PROD018,Cadbury Gems,Kankanady,0
+2026-12-07,PROD018,Cadbury Gems,Kankanady,0
+2026-12-08,PROD018,Cadbury Gems,Kankanady,0
+2026-12-09,PROD018,Cadbury Gems,Kankanady,0
+2026-11-26,PROD019,Lay's India's Magic Masala,Kankanady,1
+2026-11-27,PROD019,Lay's India's Magic Masala,Kankanady,1
+2026-11-28,PROD019,Lay's India's Magic Masala,Kankanady,1
+2026-11-29,PROD019,Lay's India's Magic Masala,Kankanady,1
+2026-11-30,PROD019,Lay's India's Magic Masala,Kankanady,1
+2026-12-01,PROD019,Lay's India's Magic Masala,Kankanady,1
+2026-12-02,PROD019,Lay's India's Magic Masala,Kankanady,2
+2026-12-03,PROD019,Lay's India's Magic Masala,Kankanady,1
+2026-12-04,PROD019,Lay's India's Magic Masala,Kankanady,1
+2026-12-05,PROD019,Lay's India's Magic Masala,Kankanady,1
+2026-12-06,PROD019,Lay's India's Magic Masala,Kankanady,1
+2026-12-07,PROD019,Lay's India's Magic Masala,Kankanady,1
+2026-12-08,PROD019,Lay's India's Magic Masala,Kankanady,1
+2026-12-09,PROD019,Lay's India's Magic Masala,Kankanady,1
+2026-11-26,PROD020,Lay's Classic Salted,Kankanady,1
+2026-11-27,PROD020,Lay's Classic Salted,Kankanady,1
+2026-11-28,PROD020,Lay's Classic Salted,Kankanady,1
+2026-11-29,PROD020,Lay's Classic Salted,Kankanady,1
+2026-11-30,PROD020,Lay's Classic Salted,Kankanady,1
+2026-12-01,PROD020,Lay's Classic Salted,Kankanady,1
+2026-12-02,PROD020,Lay's Classic Salted,Kankanady,1
+2026-12-03,PROD020,Lay's Classic Salted,Kankanady,1
+2026-12-04,PROD020,Lay's Classic Salted,Kankanady,0
+2026-12-05,PROD020,Lay's Classic Salted,Kankanady,1
+2026-12-06,PROD020,Lay's Classic Salted,Kankanady,1
+2026-12-07,PROD020,Lay's Classic Salted,Kankanady,0
+2026-12-08,PROD020,Lay's Classic Salted,Kankanady,1
+2026-12-09,PROD020,Lay's Classic Salted,Kankanady,1
+2026-11-26,PROD021,Lay's American Style Cream & Onion,Kankanady,3
+2026-11-27,PROD021,Lay's American Style Cream & Onion,Kankanady,6
+2026-11-28,PROD021,Lay's American Style Cream & Onion,Kankanady,5
+2026-11-29,PROD021,Lay's American Style Cream & Onion,Kankanady,3
+2026-11-30,PROD021,Lay's American Style Cream & Onion,Kankanady,5
+2026-12-01,PROD021,Lay's American Style Cream & Onion,Kankanady,4
+2026-12-02,PROD021,Lay's American Style Cream & Onion,Kankanady,5
+2026-12-03,PROD021,Lay's American Style Cream & Onion,Kankanady,3
+2026-12-04,PROD021,Lay's American Style Cream & Onion,Kankanady,3
+2026-12-05,PROD021,Lay's American Style Cream & Onion,Kankanady,4
+2026-12-06,PROD021,Lay's American Style Cream & Onion,Kankanady,4
+2026-12-07,PROD021,Lay's American Style Cream & Onion,Kankanady,4
+2026-12-08,PROD021,Lay's American Style Cream & Onion,Kankanady,4
+2026-12-09,PROD021,Lay's American Style Cream & Onion,Kankanady,5
+2026-11-26,PROD023,Bingo! Tedhe Medhe Masala Tadka,Kankanady,2
+2026-11-27,PROD023,Bingo! Tedhe Medhe Masala Tadka,Kankanady,2
+2026-11-28,PROD023,Bingo! Tedhe Medhe Masala Tadka,Kankanady,2
+2026-11-29,PROD023,Bingo! Tedhe Medhe Masala Tadka,Kankanady,2
+2026-11-30,PROD023,Bingo! Tedhe Medhe Masala Tadka,Kankanady,2
+2026-12-01,PROD023,Bingo! Tedhe Medhe Masala Tadka,Kankanady,3
+2026-12-02,PROD023,Bingo! Tedhe Medhe Masala Tadka,Kankanady,2
+2026-12-03,PROD023,Bingo! Tedhe Medhe Masala Tadka,Kankanady,2
+2026-12-04,PROD023,Bingo! Tedhe Medhe Masala Tadka,Kankanady,1
+2026-12-05,PROD023,Bingo! Tedhe Medhe Masala Tadka,Kankanady,2
+2026-12-06,PROD023,Bingo! Tedhe Medhe Masala Tadka,Kankanady,2
+2026-12-07,PROD023,Bingo! Tedhe Medhe Masala Tadka,Kankanady,1
+2026-12-08,PROD023,Bingo! Tedhe Medhe Masala Tadka,Kankanady,2
+2026-12-09,PROD023,Bingo! Tedhe Medhe Masala Tadka,Kankanady,3
+2026-11-26,PROD024,Bingo! Original Style Chilli Sprinkled,Kankanady,3
+2026-11-27,PROD024,Bingo! Original Style Chilli Sprinkled,Kankanady,3
+2026-11-28,PROD024,Bingo! Original Style Chilli Sprinkled,Kankanady,2
+2026-11-29,PROD024,Bingo! Original Style Chilli Sprinkled,Kankanady,2
+2026-11-30,PROD024,Bingo! Original Style Chilli Sprinkled,Kankanady,3
+2026-12-01,PROD024,Bingo! Original Style Chilli Sprinkled,Kankanady,4
+2026-12-02,PROD024,Bingo! Original Style Chilli Sprinkled,Kankanady,3
+2026-12-03,PROD024,Bingo! Original Style Chilli Sprinkled,Kankanady,2
+2026-12-04,PROD024,Bingo! Original Style Chilli Sprinkled,Kankanady,2
+2026-12-05,PROD024,Bingo! Original Style Chilli Sprinkled,Kankanady,2
+2026-12-06,PROD024,Bingo! Original Style Chilli Sprinkled,Kankanady,2
+2026-12-07,PROD024,Bingo! Original Style Chilli Sprinkled,Kankanady,2
+2026-12-08,PROD024,Bingo! Original Style Chilli Sprinkled,Kankanady,2
+2026-12-09,PROD024,Bingo! Original Style Chilli Sprinkled,Kankanady,3
+2026-11-26,PROD026,Haldiram's Aloo Bhujia,Kankanady,0
+2026-11-27,PROD026,Haldiram's Aloo Bhujia,Kankanady,0
+2026-11-28,PROD026,Haldiram's Aloo Bhujia,Kankanady,0
+2026-11-29,PROD026,Haldiram's Aloo Bhujia,Kankanady,0
+2026-11-30,PROD026,Haldiram's Aloo Bhujia,Kankanady,0
+2026-12-01,PROD026,Haldiram's Aloo Bhujia,Kankanady,0
+2026-12-02,PROD026,Haldiram's Aloo Bhujia,Kankanady,0
+2026-12-03,PROD026,Haldiram's Aloo Bhujia,Kankanady,0
+2026-12-04,PROD026,Haldiram's Aloo Bhujia,Kankanady,0
+2026-12-05,PROD026,Haldiram's Aloo Bhujia,Kankanady,0
+2026-12-06,PROD026,Haldiram's Aloo Bhujia,Kankanady,0
+2026-12-07,PROD026,Haldiram's Aloo Bhujia,Kankanady,1
+2026-12-08,PROD026,Haldiram's Aloo Bhujia,Kankanady,0
+2026-12-09,PROD026,Haldiram's Aloo Bhujia,Kankanady,0
+2026-11-26,PROD027,Haldiram's Moong Dal,Kankanady,0
+2026-11-27,PROD027,Haldiram's Moong Dal,Kankanady,0
+2026-11-28,PROD027,Haldiram's Moong Dal,Kankanady,1
+2026-11-29,PROD027,Haldiram's Moong Dal,Kankanady,1
+2026-11-30,PROD027,Haldiram's Moong Dal,Kankanady,1
+2026-12-01,PROD027,Haldiram's Moong Dal,Kankanady,1
+2026-12-02,PROD027,Haldiram's Moong Dal,Kankanady,1
+2026-12-03,PROD027,Haldiram's Moong Dal,Kankanady,1
+2026-12-04,PROD027,Haldiram's Moong Dal,Kankanady,1
+2026-12-05,PROD027,Haldiram's Moong Dal,Kankanady,1
+2026-12-06,PROD027,Haldiram's Moong Dal,Kankanady,1
+2026-12-07,PROD027,Haldiram's Moong Dal,Kankanady,1
+2026-12-08,PROD027,Haldiram's Moong Dal,Kankanady,1
+2026-12-09,PROD027,Haldiram's Moong Dal,Kankanady,1
+2026-11-26,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Kankanady,0
+2026-11-27,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Kankanady,1
+2026-11-28,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Kankanady,1
+2026-11-29,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Kankanady,0
+2026-11-30,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Kankanady,1
+2026-12-01,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Kankanady,0
+2026-12-02,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Kankanady,0
+2026-12-03,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Kankanady,0
+2026-12-04,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Kankanady,0
+2026-12-05,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Kankanady,0
+2026-12-06,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Kankanady,1
+2026-12-07,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Kankanady,1
+2026-12-08,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Kankanady,0
+2026-12-09,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Kankanady,0
+2026-11-26,PROD029,Maggi 2-Minute Masala Noodles,Kankanady,1
+2026-11-27,PROD029,Maggi 2-Minute Masala Noodles,Kankanady,2
+2026-11-28,PROD029,Maggi 2-Minute Masala Noodles,Kankanady,2
+2026-11-29,PROD029,Maggi 2-Minute Masala Noodles,Kankanady,2
+2026-11-30,PROD029,Maggi 2-Minute Masala Noodles,Kankanady,1
+2026-12-01,PROD029,Maggi 2-Minute Masala Noodles,Kankanady,2
+2026-12-02,PROD029,Maggi 2-Minute Masala Noodles,Kankanady,3
+2026-12-03,PROD029,Maggi 2-Minute Masala Noodles,Kankanady,2
+2026-12-04,PROD029,Maggi 2-Minute Masala Noodles,Kankanady,2
+2026-12-05,PROD029,Maggi 2-Minute Masala Noodles,Kankanady,2
+2026-12-06,PROD029,Maggi 2-Minute Masala Noodles,Kankanady,2
+2026-12-07,PROD029,Maggi 2-Minute Masala Noodles,Kankanady,1
+2026-12-08,PROD029,Maggi 2-Minute Masala Noodles,Kankanady,1
+2026-12-09,PROD029,Maggi 2-Minute Masala Noodles,Kankanady,2
+2026-11-26,PROD030,Tata Tea Premium,Kankanady,3
+2026-11-27,PROD030,Tata Tea Premium,Kankanady,3
+2026-11-28,PROD030,Tata Tea Premium,Kankanady,3
+2026-11-29,PROD030,Tata Tea Premium,Kankanady,3
+2026-11-30,PROD030,Tata Tea Premium,Kankanady,3
+2026-12-01,PROD030,Tata Tea Premium,Kankanady,3
+2026-12-02,PROD030,Tata Tea Premium,Kankanady,3
+2026-12-03,PROD030,Tata Tea Premium,Kankanady,2
+2026-12-04,PROD030,Tata Tea Premium,Kankanady,3
+2026-12-05,PROD030,Tata Tea Premium,Kankanady,3
+2026-12-06,PROD030,Tata Tea Premium,Kankanady,2
+2026-12-07,PROD030,Tata Tea Premium,Kankanady,3
+2026-12-08,PROD030,Tata Tea Premium,Kankanady,2
+2026-12-09,PROD030,Tata Tea Premium,Kankanady,4

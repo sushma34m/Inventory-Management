@@ -1,0 +1,29 @@
+Batch ID,Product Code,Product,Branch,Quantity,Days Left,Unit Cost (₹),Selling Price (₹),Manufacture Date,Expiry Date,Shelf Life (Days),Supplier,Return Eligible,Return Recovery Rate,Condition
+DEMO-BR002-PROD001-A,PROD001,Sunfeast Dark Fantasy Choco Fills,Kadri,41,68,105.0,135.0,2026-09-19,2027-02-16,150,ITC Limited,No,0.0,Good
+DEMO-BR002-PROD002-A,PROD002,Sunfeast Dark Fantasy Bourbon,Kadri,48,85,48.0,65.0,2026-10-06,2027-03-05,150,ITC Limited,Yes,0.5,Good
+DEMO-BR002-PROD003-A,PROD003,Britannia Good Day Butter Cookies,Kadri,55,102,38.0,50.0,2026-09-23,2027-03-22,180,Britannia Industries,Yes,0.5,Good
+DEMO-BR002-PROD005-A,PROD005,Britannia Treat Chocolate,Kadri,62,119,22.0,30.0,2026-10-10,2027-04-08,180,Britannia Industries,Yes,0.5,Good
+DEMO-BR002-PROD005-B,PROD005,Britannia Treat Chocolate,Kadri,22,26,22.0,30.0,2026-07-09,2027-01-05,180,Britannia Industries,Yes,0.5,Good
+DEMO-BR002-PROD006-A,PROD006,Britannia Treat Jim Jam,Kadri,69,136,26.0,35.0,2026-10-27,2027-04-25,180,Britannia Industries,No,0.0,Good
+DEMO-BR002-PROD007-A,PROD007,Cadbury Oreo Original,Kadri,76,153,32.0,42.0,2026-10-14,2027-05-12,210,Mondelez India,Yes,0.5,Good
+DEMO-BR002-PROD008-A,PROD008,Cadbury Oreo Choco Creme,Kadri,83,170,34.0,45.0,2026-10-31,2027-05-29,210,Mondelez India,Yes,0.5,Good
+DEMO-BR002-PROD009-A,PROD009,Parle-G Gold,Kadri,35,187,65.0,85.0,2026-10-18,2027-06-15,240,Parle Products,Yes,0.5,Good
+DEMO-BR002-PROD010-A,PROD010,Sunfeast Mom's Magic Cashew & Almond,Kadri,42,84,42.0,55.0,2026-09-05,2027-03-04,180,ITC Limited,No,0.0,Good
+DEMO-BR002-PROD011-A,PROD011,Cadbury Dairy Milk Silk Roast Almond,Kadri,49,221,138.0,175.0,2026-10-22,2027-07-19,270,Mondelez India,Yes,0.5,Good
+DEMO-BR002-PROD012-A,PROD012,Cadbury Dairy Milk Fruit & Nut,Kadri,28,7,110.0,140.0,2026-03-22,2026-12-17,270,Mondelez India,Yes,0.45,Good
+DEMO-BR002-PROD013-A,PROD013,Cadbury 5 Star,Kadri,63,45,15.0,20.0,2026-04-29,2027-01-24,270,Mondelez India,Yes,0.5,Good
+DEMO-BR002-PROD014-A,PROD014,Cadbury Perk,Kadri,70,62,11.0,15.0,2026-05-16,2027-02-10,270,Mondelez India,No,0.0,Good
+DEMO-BR002-PROD015-A,PROD015,Nestlé KitKat,Kadri,77,79,22.0,30.0,2026-06-02,2027-02-27,270,Nestlé India,Yes,0.5,Good
+DEMO-BR002-PROD017-A,PROD017,Ferrero Rocher,Kadri,0,90,420.0,525.0,2026-05-14,2027-03-10,300,Ferrero India,Yes,0.5,Good
+DEMO-BR002-PROD018-A,PROD018,Cadbury Gems,Kadri,36,113,15.0,20.0,2026-07-06,2027-04-02,270,Mondelez India,Yes,0.5,Good
+DEMO-BR002-PROD019-A,PROD019,Lay's India's Magic Masala,Kadri,43,100,38.0,50.0,2026-11-20,2027-03-20,120,PepsiCo India,No,0.0,Good
+DEMO-BR002-PROD020-A,PROD020,Lay's Classic Salted,Kadri,15,8,38.0,50.0,2026-08-20,2026-12-18,120,PepsiCo India,No,0.0,Good
+DEMO-BR002-PROD022-A,PROD022,Bingo! Mad Angles Achaari Masti,Kadri,57,74,36.0,48.0,2026-10-25,2027-02-22,120,ITC Limited,Yes,0.5,Good
+DEMO-BR002-PROD024-A,PROD024,Bingo! Original Style Chilli Sprinkled,Kadri,64,91,36.0,48.0,2026-11-11,2027-03-11,120,ITC Limited,Yes,0.5,Good
+DEMO-BR002-PROD025-A,PROD025,Kurkure Masala Munch,Kadri,71,48,15.0,20.0,2026-09-29,2027-01-27,120,PepsiCo India,No,0.0,Good
+DEMO-BR002-PROD027-A,PROD027,Haldiram's Moong Dal,Kadri,78,65,64.0,80.0,2026-08-17,2027-02-13,180,Haldiram Snacks,Yes,0.5,Good
+DEMO-BR002-PROD028-A,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Kadri,30,232,82.0,102.0,2026-11-02,2027-07-30,270,ITC Limited,Yes,0.5,Good
+DEMO-BR002-PROD029-A,PROD029,Maggi 2-Minute Masala Noodles,Kadri,32,16,96.0,120.0,2026-03-31,2026-12-26,270,Nestlé India,Yes,0.5,Good
+DEMO-BR002-PROD029-B,PROD029,Maggi 2-Minute Masala Noodles,Kadri,55,195,96.0,120.0,2026-09-26,2027-06-23,270,Nestlé India,Yes,0.5,Good
+DEMO-BR002-PROD030-A,PROD030,Tata Tea Premium,Kadri,44,171,195.0,245.0,2026-05-30,2027-05-30,365,Tata Consumer Products,No,0.0,Good
+DEMO-BR002-PROD030-B,PROD030,Tata Tea Premium,Kadri,28,26,195.0,245.0,2026-01-05,2027-01-05,365,Tata Consumer Products,Yes,0.5,Good

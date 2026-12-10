@@ -1,0 +1,351 @@
+Date,Product Code,Product,Branch,Units Sold
+2026-11-26,PROD001,Sunfeast Dark Fantasy Choco Fills,Hampankatta,2
+2026-11-27,PROD001,Sunfeast Dark Fantasy Choco Fills,Hampankatta,1
+2026-11-28,PROD001,Sunfeast Dark Fantasy Choco Fills,Hampankatta,1
+2026-11-29,PROD001,Sunfeast Dark Fantasy Choco Fills,Hampankatta,2
+2026-11-30,PROD001,Sunfeast Dark Fantasy Choco Fills,Hampankatta,1
+2026-12-01,PROD001,Sunfeast Dark Fantasy Choco Fills,Hampankatta,1
+2026-12-02,PROD001,Sunfeast Dark Fantasy Choco Fills,Hampankatta,2
+2026-12-03,PROD001,Sunfeast Dark Fantasy Choco Fills,Hampankatta,1
+2026-12-04,PROD001,Sunfeast Dark Fantasy Choco Fills,Hampankatta,2
+2026-12-05,PROD001,Sunfeast Dark Fantasy Choco Fills,Hampankatta,1
+2026-12-06,PROD001,Sunfeast Dark Fantasy Choco Fills,Hampankatta,2
+2026-12-07,PROD001,Sunfeast Dark Fantasy Choco Fills,Hampankatta,1
+2026-12-08,PROD001,Sunfeast Dark Fantasy Choco Fills,Hampankatta,1
+2026-12-09,PROD001,Sunfeast Dark Fantasy Choco Fills,Hampankatta,2
+2026-11-26,PROD002,Sunfeast Dark Fantasy Bourbon,Hampankatta,1
+2026-11-27,PROD002,Sunfeast Dark Fantasy Bourbon,Hampankatta,1
+2026-11-28,PROD002,Sunfeast Dark Fantasy Bourbon,Hampankatta,1
+2026-11-29,PROD002,Sunfeast Dark Fantasy Bourbon,Hampankatta,1
+2026-11-30,PROD002,Sunfeast Dark Fantasy Bourbon,Hampankatta,1
+2026-12-01,PROD002,Sunfeast Dark Fantasy Bourbon,Hampankatta,1
+2026-12-02,PROD002,Sunfeast Dark Fantasy Bourbon,Hampankatta,1
+2026-12-03,PROD002,Sunfeast Dark Fantasy Bourbon,Hampankatta,1
+2026-12-04,PROD002,Sunfeast Dark Fantasy Bourbon,Hampankatta,1
+2026-12-05,PROD002,Sunfeast Dark Fantasy Bourbon,Hampankatta,1
+2026-12-06,PROD002,Sunfeast Dark Fantasy Bourbon,Hampankatta,1
+2026-12-07,PROD002,Sunfeast Dark Fantasy Bourbon,Hampankatta,1
+2026-12-08,PROD002,Sunfeast Dark Fantasy Bourbon,Hampankatta,1
+2026-12-09,PROD002,Sunfeast Dark Fantasy Bourbon,Hampankatta,1
+2026-11-26,PROD003,Britannia Good Day Butter Cookies,Hampankatta,2
+2026-11-27,PROD003,Britannia Good Day Butter Cookies,Hampankatta,2
+2026-11-28,PROD003,Britannia Good Day Butter Cookies,Hampankatta,1
+2026-11-29,PROD003,Britannia Good Day Butter Cookies,Hampankatta,1
+2026-11-30,PROD003,Britannia Good Day Butter Cookies,Hampankatta,1
+2026-12-01,PROD003,Britannia Good Day Butter Cookies,Hampankatta,2
+2026-12-02,PROD003,Britannia Good Day Butter Cookies,Hampankatta,2
+2026-12-03,PROD003,Britannia Good Day Butter Cookies,Hampankatta,1
+2026-12-04,PROD003,Britannia Good Day Butter Cookies,Hampankatta,2
+2026-12-05,PROD003,Britannia Good Day Butter Cookies,Hampankatta,1
+2026-12-06,PROD003,Britannia Good Day Butter Cookies,Hampankatta,2
+2026-12-07,PROD003,Britannia Good Day Butter Cookies,Hampankatta,2
+2026-12-08,PROD003,Britannia Good Day Butter Cookies,Hampankatta,2
+2026-12-09,PROD003,Britannia Good Day Butter Cookies,Hampankatta,1
+2026-11-26,PROD004,Britannia Good Day Cashew,Hampankatta,3
+2026-11-27,PROD004,Britannia Good Day Cashew,Hampankatta,2
+2026-11-28,PROD004,Britannia Good Day Cashew,Hampankatta,2
+2026-11-29,PROD004,Britannia Good Day Cashew,Hampankatta,2
+2026-11-30,PROD004,Britannia Good Day Cashew,Hampankatta,2
+2026-12-01,PROD004,Britannia Good Day Cashew,Hampankatta,4
+2026-12-02,PROD004,Britannia Good Day Cashew,Hampankatta,2
+2026-12-03,PROD004,Britannia Good Day Cashew,Hampankatta,3
+2026-12-04,PROD004,Britannia Good Day Cashew,Hampankatta,3
+2026-12-05,PROD004,Britannia Good Day Cashew,Hampankatta,2
+2026-12-06,PROD004,Britannia Good Day Cashew,Hampankatta,2
+2026-12-07,PROD004,Britannia Good Day Cashew,Hampankatta,3
+2026-12-08,PROD004,Britannia Good Day Cashew,Hampankatta,4
+2026-12-09,PROD004,Britannia Good Day Cashew,Hampankatta,4
+2026-11-26,PROD006,Britannia Treat Jim Jam,Hampankatta,2
+2026-11-27,PROD006,Britannia Treat Jim Jam,Hampankatta,2
+2026-11-28,PROD006,Britannia Treat Jim Jam,Hampankatta,3
+2026-11-29,PROD006,Britannia Treat Jim Jam,Hampankatta,3
+2026-11-30,PROD006,Britannia Treat Jim Jam,Hampankatta,2
+2026-12-01,PROD006,Britannia Treat Jim Jam,Hampankatta,4
+2026-12-02,PROD006,Britannia Treat Jim Jam,Hampankatta,4
+2026-12-03,PROD006,Britannia Treat Jim Jam,Hampankatta,3
+2026-12-04,PROD006,Britannia Treat Jim Jam,Hampankatta,2
+2026-12-05,PROD006,Britannia Treat Jim Jam,Hampankatta,2
+2026-12-06,PROD006,Britannia Treat Jim Jam,Hampankatta,3
+2026-12-07,PROD006,Britannia Treat Jim Jam,Hampankatta,4
+2026-12-08,PROD006,Britannia Treat Jim Jam,Hampankatta,3
+2026-12-09,PROD006,Britannia Treat Jim Jam,Hampankatta,3
+2026-11-26,PROD007,Cadbury Oreo Original,Hampankatta,1
+2026-11-27,PROD007,Cadbury Oreo Original,Hampankatta,1
+2026-11-28,PROD007,Cadbury Oreo Original,Hampankatta,1
+2026-11-29,PROD007,Cadbury Oreo Original,Hampankatta,0
+2026-11-30,PROD007,Cadbury Oreo Original,Hampankatta,1
+2026-12-01,PROD007,Cadbury Oreo Original,Hampankatta,1
+2026-12-02,PROD007,Cadbury Oreo Original,Hampankatta,1
+2026-12-03,PROD007,Cadbury Oreo Original,Hampankatta,0
+2026-12-04,PROD007,Cadbury Oreo Original,Hampankatta,0
+2026-12-05,PROD007,Cadbury Oreo Original,Hampankatta,1
+2026-12-06,PROD007,Cadbury Oreo Original,Hampankatta,1
+2026-12-07,PROD007,Cadbury Oreo Original,Hampankatta,1
+2026-12-08,PROD007,Cadbury Oreo Original,Hampankatta,1
+2026-12-09,PROD007,Cadbury Oreo Original,Hampankatta,1
+2026-11-26,PROD008,Cadbury Oreo Choco Creme,Hampankatta,1
+2026-11-27,PROD008,Cadbury Oreo Choco Creme,Hampankatta,1
+2026-11-28,PROD008,Cadbury Oreo Choco Creme,Hampankatta,1
+2026-11-29,PROD008,Cadbury Oreo Choco Creme,Hampankatta,1
+2026-11-30,PROD008,Cadbury Oreo Choco Creme,Hampankatta,1
+2026-12-01,PROD008,Cadbury Oreo Choco Creme,Hampankatta,1
+2026-12-02,PROD008,Cadbury Oreo Choco Creme,Hampankatta,2
+2026-12-03,PROD008,Cadbury Oreo Choco Creme,Hampankatta,1
+2026-12-04,PROD008,Cadbury Oreo Choco Creme,Hampankatta,1
+2026-12-05,PROD008,Cadbury Oreo Choco Creme,Hampankatta,1
+2026-12-06,PROD008,Cadbury Oreo Choco Creme,Hampankatta,1
+2026-12-07,PROD008,Cadbury Oreo Choco Creme,Hampankatta,1
+2026-12-08,PROD008,Cadbury Oreo Choco Creme,Hampankatta,1
+2026-12-09,PROD008,Cadbury Oreo Choco Creme,Hampankatta,2
+2026-11-26,PROD009,Parle-G Gold,Hampankatta,2
+2026-11-27,PROD009,Parle-G Gold,Hampankatta,2
+2026-11-28,PROD009,Parle-G Gold,Hampankatta,2
+2026-11-29,PROD009,Parle-G Gold,Hampankatta,2
+2026-11-30,PROD009,Parle-G Gold,Hampankatta,2
+2026-12-01,PROD009,Parle-G Gold,Hampankatta,2
+2026-12-02,PROD009,Parle-G Gold,Hampankatta,1
+2026-12-03,PROD009,Parle-G Gold,Hampankatta,2
+2026-12-04,PROD009,Parle-G Gold,Hampankatta,2
+2026-12-05,PROD009,Parle-G Gold,Hampankatta,1
+2026-12-06,PROD009,Parle-G Gold,Hampankatta,1
+2026-12-07,PROD009,Parle-G Gold,Hampankatta,1
+2026-12-08,PROD009,Parle-G Gold,Hampankatta,2
+2026-12-09,PROD009,Parle-G Gold,Hampankatta,2
+2026-11-26,PROD010,Sunfeast Mom's Magic Cashew & Almond,Hampankatta,2
+2026-11-27,PROD010,Sunfeast Mom's Magic Cashew & Almond,Hampankatta,2
+2026-11-28,PROD010,Sunfeast Mom's Magic Cashew & Almond,Hampankatta,3
+2026-11-29,PROD010,Sunfeast Mom's Magic Cashew & Almond,Hampankatta,2
+2026-11-30,PROD010,Sunfeast Mom's Magic Cashew & Almond,Hampankatta,3
+2026-12-01,PROD010,Sunfeast Mom's Magic Cashew & Almond,Hampankatta,2
+2026-12-02,PROD010,Sunfeast Mom's Magic Cashew & Almond,Hampankatta,3
+2026-12-03,PROD010,Sunfeast Mom's Magic Cashew & Almond,Hampankatta,2
+2026-12-04,PROD010,Sunfeast Mom's Magic Cashew & Almond,Hampankatta,2
+2026-12-05,PROD010,Sunfeast Mom's Magic Cashew & Almond,Hampankatta,2
+2026-12-06,PROD010,Sunfeast Mom's Magic Cashew & Almond,Hampankatta,3
+2026-12-07,PROD010,Sunfeast Mom's Magic Cashew & Almond,Hampankatta,3
+2026-12-08,PROD010,Sunfeast Mom's Magic Cashew & Almond,Hampankatta,2
+2026-12-09,PROD010,Sunfeast Mom's Magic Cashew & Almond,Hampankatta,3
+2026-11-26,PROD011,Cadbury Dairy Milk Silk Roast Almond,Hampankatta,2
+2026-11-27,PROD011,Cadbury Dairy Milk Silk Roast Almond,Hampankatta,3
+2026-11-28,PROD011,Cadbury Dairy Milk Silk Roast Almond,Hampankatta,3
+2026-11-29,PROD011,Cadbury Dairy Milk Silk Roast Almond,Hampankatta,3
+2026-11-30,PROD011,Cadbury Dairy Milk Silk Roast Almond,Hampankatta,2
+2026-12-01,PROD011,Cadbury Dairy Milk Silk Roast Almond,Hampankatta,4
+2026-12-02,PROD011,Cadbury Dairy Milk Silk Roast Almond,Hampankatta,4
+2026-12-03,PROD011,Cadbury Dairy Milk Silk Roast Almond,Hampankatta,3
+2026-12-04,PROD011,Cadbury Dairy Milk Silk Roast Almond,Hampankatta,2
+2026-12-05,PROD011,Cadbury Dairy Milk Silk Roast Almond,Hampankatta,2
+2026-12-06,PROD011,Cadbury Dairy Milk Silk Roast Almond,Hampankatta,2
+2026-12-07,PROD011,Cadbury Dairy Milk Silk Roast Almond,Hampankatta,2
+2026-12-08,PROD011,Cadbury Dairy Milk Silk Roast Almond,Hampankatta,3
+2026-12-09,PROD011,Cadbury Dairy Milk Silk Roast Almond,Hampankatta,4
+2026-11-26,PROD012,Cadbury Dairy Milk Fruit & Nut,Hampankatta,1
+2026-11-27,PROD012,Cadbury Dairy Milk Fruit & Nut,Hampankatta,1
+2026-11-28,PROD012,Cadbury Dairy Milk Fruit & Nut,Hampankatta,1
+2026-11-29,PROD012,Cadbury Dairy Milk Fruit & Nut,Hampankatta,1
+2026-11-30,PROD012,Cadbury Dairy Milk Fruit & Nut,Hampankatta,1
+2026-12-01,PROD012,Cadbury Dairy Milk Fruit & Nut,Hampankatta,1
+2026-12-02,PROD012,Cadbury Dairy Milk Fruit & Nut,Hampankatta,1
+2026-12-03,PROD012,Cadbury Dairy Milk Fruit & Nut,Hampankatta,0
+2026-12-04,PROD012,Cadbury Dairy Milk Fruit & Nut,Hampankatta,0
+2026-12-05,PROD012,Cadbury Dairy Milk Fruit & Nut,Hampankatta,0
+2026-12-06,PROD012,Cadbury Dairy Milk Fruit & Nut,Hampankatta,1
+2026-12-07,PROD012,Cadbury Dairy Milk Fruit & Nut,Hampankatta,1
+2026-12-08,PROD012,Cadbury Dairy Milk Fruit & Nut,Hampankatta,1
+2026-12-09,PROD012,Cadbury Dairy Milk Fruit & Nut,Hampankatta,1
+2026-11-26,PROD013,Cadbury 5 Star,Hampankatta,1
+2026-11-27,PROD013,Cadbury 5 Star,Hampankatta,1
+2026-11-28,PROD013,Cadbury 5 Star,Hampankatta,1
+2026-11-29,PROD013,Cadbury 5 Star,Hampankatta,1
+2026-11-30,PROD013,Cadbury 5 Star,Hampankatta,1
+2026-12-01,PROD013,Cadbury 5 Star,Hampankatta,1
+2026-12-02,PROD013,Cadbury 5 Star,Hampankatta,1
+2026-12-03,PROD013,Cadbury 5 Star,Hampankatta,1
+2026-12-04,PROD013,Cadbury 5 Star,Hampankatta,1
+2026-12-05,PROD013,Cadbury 5 Star,Hampankatta,1
+2026-12-06,PROD013,Cadbury 5 Star,Hampankatta,1
+2026-12-07,PROD013,Cadbury 5 Star,Hampankatta,1
+2026-12-08,PROD013,Cadbury 5 Star,Hampankatta,1
+2026-12-09,PROD013,Cadbury 5 Star,Hampankatta,2
+2026-11-26,PROD015,Nestlé KitKat,Hampankatta,2
+2026-11-27,PROD015,Nestlé KitKat,Hampankatta,2
+2026-11-28,PROD015,Nestlé KitKat,Hampankatta,2
+2026-11-29,PROD015,Nestlé KitKat,Hampankatta,2
+2026-11-30,PROD015,Nestlé KitKat,Hampankatta,2
+2026-12-01,PROD015,Nestlé KitKat,Hampankatta,2
+2026-12-02,PROD015,Nestlé KitKat,Hampankatta,3
+2026-12-03,PROD015,Nestlé KitKat,Hampankatta,2
+2026-12-04,PROD015,Nestlé KitKat,Hampankatta,1
+2026-12-05,PROD015,Nestlé KitKat,Hampankatta,1
+2026-12-06,PROD015,Nestlé KitKat,Hampankatta,1
+2026-12-07,PROD015,Nestlé KitKat,Hampankatta,1
+2026-12-08,PROD015,Nestlé KitKat,Hampankatta,3
+2026-12-09,PROD015,Nestlé KitKat,Hampankatta,3
+2026-11-26,PROD016,Nestlé Munch,Hampankatta,2
+2026-11-27,PROD016,Nestlé Munch,Hampankatta,2
+2026-11-28,PROD016,Nestlé Munch,Hampankatta,3
+2026-11-29,PROD016,Nestlé Munch,Hampankatta,2
+2026-11-30,PROD016,Nestlé Munch,Hampankatta,3
+2026-12-01,PROD016,Nestlé Munch,Hampankatta,2
+2026-12-02,PROD016,Nestlé Munch,Hampankatta,2
+2026-12-03,PROD016,Nestlé Munch,Hampankatta,2
+2026-12-04,PROD016,Nestlé Munch,Hampankatta,3
+2026-12-05,PROD016,Nestlé Munch,Hampankatta,3
+2026-12-06,PROD016,Nestlé Munch,Hampankatta,3
+2026-12-07,PROD016,Nestlé Munch,Hampankatta,2
+2026-12-08,PROD016,Nestlé Munch,Hampankatta,3
+2026-12-09,PROD016,Nestlé Munch,Hampankatta,2
+2026-11-26,PROD017,Ferrero Rocher,Hampankatta,2
+2026-11-27,PROD017,Ferrero Rocher,Hampankatta,2
+2026-11-28,PROD017,Ferrero Rocher,Hampankatta,3
+2026-11-29,PROD017,Ferrero Rocher,Hampankatta,2
+2026-11-30,PROD017,Ferrero Rocher,Hampankatta,3
+2026-12-01,PROD017,Ferrero Rocher,Hampankatta,2
+2026-12-02,PROD017,Ferrero Rocher,Hampankatta,4
+2026-12-03,PROD017,Ferrero Rocher,Hampankatta,3
+2026-12-04,PROD017,Ferrero Rocher,Hampankatta,4
+2026-12-05,PROD017,Ferrero Rocher,Hampankatta,2
+2026-12-06,PROD017,Ferrero Rocher,Hampankatta,3
+2026-12-07,PROD017,Ferrero Rocher,Hampankatta,2
+2026-12-08,PROD017,Ferrero Rocher,Hampankatta,3
+2026-12-09,PROD017,Ferrero Rocher,Hampankatta,3
+2026-11-26,PROD018,Cadbury Gems,Hampankatta,0
+2026-11-27,PROD018,Cadbury Gems,Hampankatta,0
+2026-11-28,PROD018,Cadbury Gems,Hampankatta,0
+2026-11-29,PROD018,Cadbury Gems,Hampankatta,0
+2026-11-30,PROD018,Cadbury Gems,Hampankatta,0
+2026-12-01,PROD018,Cadbury Gems,Hampankatta,0
+2026-12-02,PROD018,Cadbury Gems,Hampankatta,0
+2026-12-03,PROD018,Cadbury Gems,Hampankatta,0
+2026-12-04,PROD018,Cadbury Gems,Hampankatta,0
+2026-12-05,PROD018,Cadbury Gems,Hampankatta,0
+2026-12-06,PROD018,Cadbury Gems,Hampankatta,0
+2026-12-07,PROD018,Cadbury Gems,Hampankatta,0
+2026-12-08,PROD018,Cadbury Gems,Hampankatta,0
+2026-12-09,PROD018,Cadbury Gems,Hampankatta,0
+2026-11-26,PROD019,Lay's India's Magic Masala,Hampankatta,1
+2026-11-27,PROD019,Lay's India's Magic Masala,Hampankatta,1
+2026-11-28,PROD019,Lay's India's Magic Masala,Hampankatta,1
+2026-11-29,PROD019,Lay's India's Magic Masala,Hampankatta,1
+2026-11-30,PROD019,Lay's India's Magic Masala,Hampankatta,1
+2026-12-01,PROD019,Lay's India's Magic Masala,Hampankatta,2
+2026-12-02,PROD019,Lay's India's Magic Masala,Hampankatta,1
+2026-12-03,PROD019,Lay's India's Magic Masala,Hampankatta,1
+2026-12-04,PROD019,Lay's India's Magic Masala,Hampankatta,2
+2026-12-05,PROD019,Lay's India's Magic Masala,Hampankatta,1
+2026-12-06,PROD019,Lay's India's Magic Masala,Hampankatta,1
+2026-12-07,PROD019,Lay's India's Magic Masala,Hampankatta,1
+2026-12-08,PROD019,Lay's India's Magic Masala,Hampankatta,1
+2026-12-09,PROD019,Lay's India's Magic Masala,Hampankatta,1
+2026-11-26,PROD020,Lay's Classic Salted,Hampankatta,2
+2026-11-27,PROD020,Lay's Classic Salted,Hampankatta,1
+2026-11-28,PROD020,Lay's Classic Salted,Hampankatta,2
+2026-11-29,PROD020,Lay's Classic Salted,Hampankatta,2
+2026-11-30,PROD020,Lay's Classic Salted,Hampankatta,2
+2026-12-01,PROD020,Lay's Classic Salted,Hampankatta,1
+2026-12-02,PROD020,Lay's Classic Salted,Hampankatta,1
+2026-12-03,PROD020,Lay's Classic Salted,Hampankatta,2
+2026-12-04,PROD020,Lay's Classic Salted,Hampankatta,2
+2026-12-05,PROD020,Lay's Classic Salted,Hampankatta,1
+2026-12-06,PROD020,Lay's Classic Salted,Hampankatta,1
+2026-12-07,PROD020,Lay's Classic Salted,Hampankatta,2
+2026-12-08,PROD020,Lay's Classic Salted,Hampankatta,2
+2026-12-09,PROD020,Lay's Classic Salted,Hampankatta,1
+2026-11-26,PROD021,Lay's American Style Cream & Onion,Hampankatta,0
+2026-11-27,PROD021,Lay's American Style Cream & Onion,Hampankatta,0
+2026-11-28,PROD021,Lay's American Style Cream & Onion,Hampankatta,0
+2026-11-29,PROD021,Lay's American Style Cream & Onion,Hampankatta,0
+2026-11-30,PROD021,Lay's American Style Cream & Onion,Hampankatta,0
+2026-12-01,PROD021,Lay's American Style Cream & Onion,Hampankatta,0
+2026-12-02,PROD021,Lay's American Style Cream & Onion,Hampankatta,0
+2026-12-03,PROD021,Lay's American Style Cream & Onion,Hampankatta,0
+2026-12-04,PROD021,Lay's American Style Cream & Onion,Hampankatta,0
+2026-12-05,PROD021,Lay's American Style Cream & Onion,Hampankatta,0
+2026-12-06,PROD021,Lay's American Style Cream & Onion,Hampankatta,0
+2026-12-07,PROD021,Lay's American Style Cream & Onion,Hampankatta,0
+2026-12-08,PROD021,Lay's American Style Cream & Onion,Hampankatta,0
+2026-12-09,PROD021,Lay's American Style Cream & Onion,Hampankatta,0
+2026-11-26,PROD023,Bingo! Tedhe Medhe Masala Tadka,Hampankatta,0
+2026-11-27,PROD023,Bingo! Tedhe Medhe Masala Tadka,Hampankatta,0
+2026-11-28,PROD023,Bingo! Tedhe Medhe Masala Tadka,Hampankatta,0
+2026-11-29,PROD023,Bingo! Tedhe Medhe Masala Tadka,Hampankatta,0
+2026-11-30,PROD023,Bingo! Tedhe Medhe Masala Tadka,Hampankatta,0
+2026-12-01,PROD023,Bingo! Tedhe Medhe Masala Tadka,Hampankatta,0
+2026-12-02,PROD023,Bingo! Tedhe Medhe Masala Tadka,Hampankatta,0
+2026-12-03,PROD023,Bingo! Tedhe Medhe Masala Tadka,Hampankatta,0
+2026-12-04,PROD023,Bingo! Tedhe Medhe Masala Tadka,Hampankatta,0
+2026-12-05,PROD023,Bingo! Tedhe Medhe Masala Tadka,Hampankatta,0
+2026-12-06,PROD023,Bingo! Tedhe Medhe Masala Tadka,Hampankatta,0
+2026-12-07,PROD023,Bingo! Tedhe Medhe Masala Tadka,Hampankatta,0
+2026-12-08,PROD023,Bingo! Tedhe Medhe Masala Tadka,Hampankatta,0
+2026-12-09,PROD023,Bingo! Tedhe Medhe Masala Tadka,Hampankatta,0
+2026-11-26,PROD025,Kurkure Masala Munch,Hampankatta,2
+2026-11-27,PROD025,Kurkure Masala Munch,Hampankatta,3
+2026-11-28,PROD025,Kurkure Masala Munch,Hampankatta,4
+2026-11-29,PROD025,Kurkure Masala Munch,Hampankatta,3
+2026-11-30,PROD025,Kurkure Masala Munch,Hampankatta,3
+2026-12-01,PROD025,Kurkure Masala Munch,Hampankatta,4
+2026-12-02,PROD025,Kurkure Masala Munch,Hampankatta,4
+2026-12-03,PROD025,Kurkure Masala Munch,Hampankatta,4
+2026-12-04,PROD025,Kurkure Masala Munch,Hampankatta,4
+2026-12-05,PROD025,Kurkure Masala Munch,Hampankatta,3
+2026-12-06,PROD025,Kurkure Masala Munch,Hampankatta,3
+2026-12-07,PROD025,Kurkure Masala Munch,Hampankatta,4
+2026-12-08,PROD025,Kurkure Masala Munch,Hampankatta,5
+2026-12-09,PROD025,Kurkure Masala Munch,Hampankatta,5
+2026-11-26,PROD026,Haldiram's Aloo Bhujia,Hampankatta,0
+2026-11-27,PROD026,Haldiram's Aloo Bhujia,Hampankatta,0
+2026-11-28,PROD026,Haldiram's Aloo Bhujia,Hampankatta,0
+2026-11-29,PROD026,Haldiram's Aloo Bhujia,Hampankatta,0
+2026-11-30,PROD026,Haldiram's Aloo Bhujia,Hampankatta,0
+2026-12-01,PROD026,Haldiram's Aloo Bhujia,Hampankatta,0
+2026-12-02,PROD026,Haldiram's Aloo Bhujia,Hampankatta,0
+2026-12-03,PROD026,Haldiram's Aloo Bhujia,Hampankatta,0
+2026-12-04,PROD026,Haldiram's Aloo Bhujia,Hampankatta,0
+2026-12-05,PROD026,Haldiram's Aloo Bhujia,Hampankatta,0
+2026-12-06,PROD026,Haldiram's Aloo Bhujia,Hampankatta,0
+2026-12-07,PROD026,Haldiram's Aloo Bhujia,Hampankatta,0
+2026-12-08,PROD026,Haldiram's Aloo Bhujia,Hampankatta,0
+2026-12-09,PROD026,Haldiram's Aloo Bhujia,Hampankatta,0
+2026-11-26,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Hampankatta,0
+2026-11-27,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Hampankatta,0
+2026-11-28,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Hampankatta,0
+2026-11-29,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Hampankatta,0
+2026-11-30,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Hampankatta,0
+2026-12-01,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Hampankatta,0
+2026-12-02,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Hampankatta,0
+2026-12-03,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Hampankatta,0
+2026-12-04,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Hampankatta,0
+2026-12-05,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Hampankatta,1
+2026-12-06,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Hampankatta,0
+2026-12-07,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Hampankatta,0
+2026-12-08,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Hampankatta,1
+2026-12-09,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Hampankatta,0
+2026-11-26,PROD029,Maggi 2-Minute Masala Noodles,Hampankatta,3
+2026-11-27,PROD029,Maggi 2-Minute Masala Noodles,Hampankatta,3
+2026-11-28,PROD029,Maggi 2-Minute Masala Noodles,Hampankatta,2
+2026-11-29,PROD029,Maggi 2-Minute Masala Noodles,Hampankatta,3
+2026-11-30,PROD029,Maggi 2-Minute Masala Noodles,Hampankatta,2
+2026-12-01,PROD029,Maggi 2-Minute Masala Noodles,Hampankatta,4
+2026-12-02,PROD029,Maggi 2-Minute Masala Noodles,Hampankatta,3
+2026-12-03,PROD029,Maggi 2-Minute Masala Noodles,Hampankatta,3
+2026-12-04,PROD029,Maggi 2-Minute Masala Noodles,Hampankatta,3
+2026-12-05,PROD029,Maggi 2-Minute Masala Noodles,Hampankatta,3
+2026-12-06,PROD029,Maggi 2-Minute Masala Noodles,Hampankatta,2
+2026-12-07,PROD029,Maggi 2-Minute Masala Noodles,Hampankatta,2
+2026-12-08,PROD029,Maggi 2-Minute Masala Noodles,Hampankatta,3
+2026-12-09,PROD029,Maggi 2-Minute Masala Noodles,Hampankatta,2
+2026-11-26,PROD030,Tata Tea Premium,Hampankatta,2
+2026-11-27,PROD030,Tata Tea Premium,Hampankatta,3
+2026-11-28,PROD030,Tata Tea Premium,Hampankatta,3
+2026-11-29,PROD030,Tata Tea Premium,Hampankatta,2
+2026-11-30,PROD030,Tata Tea Premium,Hampankatta,3
+2026-12-01,PROD030,Tata Tea Premium,Hampankatta,3
+2026-12-02,PROD030,Tata Tea Premium,Hampankatta,2
+2026-12-03,PROD030,Tata Tea Premium,Hampankatta,2
+2026-12-04,PROD030,Tata Tea Premium,Hampankatta,3
+2026-12-05,PROD030,Tata Tea Premium,Hampankatta,2
+2026-12-06,PROD030,Tata Tea Premium,Hampankatta,2
+2026-12-07,PROD030,Tata Tea Premium,Hampankatta,2
+2026-12-08,PROD030,Tata Tea Premium,Hampankatta,3
+2026-12-09,PROD030,Tata Tea Premium,Hampankatta,2

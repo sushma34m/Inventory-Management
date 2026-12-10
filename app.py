@@ -1,8 +1,10 @@
 import html
+import json
 import streamlit as st
 import pandas as pd
 import numpy as np
 from backend.simulation import run_monte_carlo
+from backend.transport import get_branch_route
 from backend.database import (
     initialize_database,
     get_connection,
@@ -105,6 +107,97 @@ SAMPLE_SALES = pd.DataFrame([
 ], columns=["Date", "Product", "Branch", "Units Sold"])
 
 
+def _reload_db_state():
+    """Reload inventory, batch metadata, sales, and transfer requests from SQLite."""
+    db_inventory = get_all_inventory()
+    if db_inventory:
+        inventory_df = pd.DataFrame(db_inventory)
+        batch_meta = {}
+        for row in db_inventory:
+            bid = str(row.get("batch_id", "")).strip()
+            batch_meta[bid] = {
+                "branch_id": row.get("branch_id", "") or "",
+                "manufacture_date": row.get("manufacture_date", "") or "",
+                "expiry_date": row.get("expiry_date", "") or "",
+                "shelf_life_days": int(row.get("shelf_life_days") or 0),
+                "supplier_name": row.get("supplier_name", "") or "",
+                "return_accepted": bool(int(row["return_accepted"])) if row.get("return_accepted") is not None else True,
+                "return_recovery_rate": float(row["return_recovery_rate"]) if row.get("return_recovery_rate") is not None else 0.50,
+                "transfer_eligible": bool(int(row["transfer_eligible"])) if row.get("transfer_eligible") is not None else True,
+                "condition_status": str(row.get("condition_status") or "Good"),
+                "is_demo": bool(int(row["is_demo"])) if row.get("is_demo") is not None else False,
+            }
+        st.session_state.batch_meta = batch_meta
+
+        inventory_df = inventory_df.rename(columns={
+            "batch_id": "Batch ID",
+            "product_code": "Product Code",
+            "product_name": "Product",
+            "branch": "Branch",
+            "quantity": "Quantity",
+            "days_left": "Days Left",
+            "unit_cost": "Unit Cost (₹)",
+            "selling_price": "Selling Price (₹)"
+        })
+
+        if "Product Code" not in inventory_df.columns:
+            inventory_df["Product Code"] = ""
+
+        inventory_df["Product Code"] = inventory_df["Product Code"].fillna("")
+
+        st.session_state.inventory = inventory_df[
+            [
+                "Batch ID",
+                "Product Code",
+                "Product",
+                "Branch",
+                "Quantity",
+                "Days Left",
+                "Unit Cost (₹)",
+                "Selling Price (₹)"
+            ]
+        ]
+    else:
+        st.session_state.batch_meta = {}
+        st.session_state.inventory = SAMPLE_INVENTORY.copy()
+
+    db_sales = get_all_sales()
+    if db_sales:
+        sales_df = pd.DataFrame(db_sales)
+        sales_df = sales_df.rename(columns={
+            "sale_date": "Date",
+            "product_name": "Product",
+            "branch": "Branch",
+            "units_sold": "Units Sold"
+        })
+        name_to_code = {
+            str(r["Product"]).strip().casefold(): str(r["Product Code"]).strip()
+            for _, r in st.session_state.inventory.iterrows()
+            if str(r.get("Product Code", "")).strip()
+        }
+        if "product_code" in sales_df.columns:
+            sales_df["Product Code"] = sales_df["product_code"].fillna("").astype(str).str.strip()
+        else:
+            sales_df["Product Code"] = ""
+        missing_code_mask = sales_df["Product Code"] == ""
+        if missing_code_mask.any():
+            sales_df.loc[missing_code_mask, "Product Code"] = (
+                sales_df.loc[missing_code_mask, "Product"]
+                .astype(str)
+                .str.strip()
+                .str.casefold()
+                .map(name_to_code)
+                .fillna("")
+            )
+        st.session_state.sales = sales_df[
+            ["Date", "Product", "Product Code", "Branch", "Units Sold"]
+        ]
+    else:
+        st.session_state.sales = SAMPLE_SALES.copy()
+
+    st.session_state.transfer_requests = get_all_transfer_requests()
+
+
 def initialise_data():
     initialize_database()
 
@@ -140,67 +233,9 @@ def initialise_data():
 
         st.session_state.inventory_migration_done = True
 
-    if "inventory" not in st.session_state:
-        db_inventory = get_all_inventory()
-
-        if db_inventory:
-            inventory_df = pd.DataFrame(db_inventory)
-
-            inventory_df = inventory_df.rename(columns={
-                "batch_id": "Batch ID",
-                "product_code": "Product Code",
-                "product_name": "Product",
-                "branch": "Branch",
-                "quantity": "Quantity",
-                "days_left": "Days Left",
-                "unit_cost": "Unit Cost (₹)",
-                "selling_price": "Selling Price (₹)"
-            })
-
-            if "Product Code" not in inventory_df.columns:
-                inventory_df["Product Code"] = ""
-
-            inventory_df["Product Code"] = (
-                inventory_df["Product Code"].fillna("")
-            )
-
-            st.session_state.inventory = inventory_df[
-                [
-                    "Batch ID",
-                    "Product Code",
-                    "Product",
-                    "Branch",
-                    "Quantity",
-                    "Days Left",
-                    "Unit Cost (₹)",
-                    "Selling Price (₹)"
-                ]
-            ]
-        else:
-            st.session_state.inventory = SAMPLE_INVENTORY.copy()
-
-    if "sales" not in st.session_state:
-        db_sales = get_all_sales()
-
-        if db_sales:
-            sales_df = pd.DataFrame(db_sales)
-
-            sales_df = sales_df.rename(columns={
-                "sale_date": "Date",
-                "product_name": "Product",
-                "branch": "Branch",
-                "units_sold": "Units Sold"
-            })
-
-            sales_df["Product Code"] = ""
-
-            st.session_state.sales = sales_df[
-                ["Date", "Product", "Product Code", "Branch", "Units Sold"]
-            ]
-        else:
-            st.session_state.sales = SAMPLE_SALES.copy()
-
-    if "transfer_requests" not in st.session_state:
+    if "inventory" not in st.session_state or "sales" not in st.session_state or "batch_meta" not in st.session_state:
+        _reload_db_state()
+    elif "transfer_requests" not in st.session_state:
         st.session_state.transfer_requests = get_all_transfer_requests()
 
 
@@ -281,11 +316,68 @@ def estimate_daily_sales(product, branch, sales):
     return 1.0, "Generic fallback estimate (1 unit/day)"
 
 
-def get_recommendations(inventory, sales):
-    results = []
+def select_best_destination(product, source, days_left, selling_price, sales, quantity=1):
+    """Evaluate all candidate destination branches using sales demand and route transport economics."""
+    best_feasible_dest = None
+    best_feasible_demand = 0.0
+    best_feasible_source = "No destination history"
+    best_feasible_route = get_branch_route(source, source)
+    best_net_value = float("-inf")
 
+    fallback_dest = None
+    fallback_demand = 0.0
+    fallback_source = "No destination history"
+    fallback_route = get_branch_route(source, source)
+
+    for branch in BRANCHES:
+        if branch == source:
+            continue
+
+        branch_demand, branch_demand_source = estimate_daily_sales(
+            product, branch, sales
+        )
+        route = get_branch_route(source, branch)
+
+        if branch_demand > fallback_demand:
+            fallback_dest = branch
+            fallback_demand = branch_demand
+            fallback_source = branch_demand_source
+            fallback_route = route
+
+        sell_days = max(0, int(days_left) - int(route["transport_days"]))
+        if sell_days > 0 and branch_demand > 0:
+            est_sold = min(int(quantity), int(branch_demand * sell_days))
+            trip_cost = route["distance_km"] * route["cost_per_km"] + route["handling_cost"]
+            net_val = est_sold * float(selling_price) - trip_cost
+            if net_val > best_net_value or (net_val == best_net_value and branch_demand > best_feasible_demand):
+                best_net_value = net_val
+                best_feasible_dest = branch
+                best_feasible_demand = branch_demand
+                best_feasible_source = branch_demand_source
+                best_feasible_route = route
+
+    if best_feasible_dest is not None:
+        return best_feasible_dest, best_feasible_demand, best_feasible_source, best_feasible_route
+    return fallback_dest, fallback_demand, fallback_source, fallback_route
+
+
+def get_recommendations(inventory, sales, batch_meta=None):
+    results = []
+    if batch_meta is None:
+        try:
+            batch_meta = st.session_state.get("batch_meta", {})
+        except Exception:
+            batch_meta = {}
+
+    if inventory.empty:
+        return pd.DataFrame(results)
+
+    is_damaged_mask = inventory["Batch ID"].astype(str).map(
+        lambda bid: str((batch_meta or {}).get(bid, {}).get("condition_status", "Good")).strip().casefold() == "damaged"
+    )
     at_risk = inventory[
-        inventory["Days Left"].between(0, 30)
+        (inventory["Quantity"] > 0)
+        & (inventory["Days Left"].between(-365, 30) | is_damaged_mask)
     ].copy()
 
     for _, batch in at_risk.iterrows():
@@ -293,34 +385,28 @@ def get_recommendations(inventory, sales):
         product = str(batch["Product"])
         source = str(batch["Branch"])
         quantity = max(0, int(batch["Quantity"]))
-        days_left = max(0, int(batch["Days Left"]))
+        days_left = int(batch["Days Left"])
         unit_cost = max(0.0, float(batch["Unit Cost (₹)"]))
         selling_price = max(0.0, float(batch["Selling Price (₹)"]))
+
+        meta = (batch_meta or {}).get(batch_id, {})
+        return_accepted = bool(meta.get("return_accepted", True))
+        return_recovery_rate = float(meta.get("return_recovery_rate", 0.50))
+        transfer_eligible = bool(meta.get("transfer_eligible", True))
+        condition_status = str(meta.get("condition_status", "Good") or "Good")
 
         source_demand, demand_source = estimate_daily_sales(
             product, source, sales
         )
 
-        # Compare demand at every other branch using the shared sales history.
-        # estimate_daily_sales prefers that branch's own recent history and only
-        # uses a labelled fallback when that branch has no matching records.
-        destination = None
-        destination_demand = 0.0
-        destination_demand_source = "No destination history"
-
-        if days_left > 1:
-            for branch in BRANCHES:
-                if branch == source:
-                    continue
-
-                branch_demand, branch_demand_source = estimate_daily_sales(
-                    product, branch, sales
-                )
-
-                if branch_demand > destination_demand:
-                    destination = branch
-                    destination_demand = branch_demand
-                    destination_demand_source = branch_demand_source
+        destination, destination_demand, destination_demand_source, route = select_best_destination(
+            product=product,
+            source=source,
+            days_left=days_left,
+            selling_price=selling_price,
+            sales=sales,
+            quantity=quantity,
+        )
 
         report = run_monte_carlo(
             quantity=quantity,
@@ -328,19 +414,26 @@ def get_recommendations(inventory, sales):
             unit_cost=unit_cost,
             days_left=days_left,
             source_daily_demand=source_demand,
-            destination_daily_demand=destination_demand,
-            distance_km=5,
-            cost_per_km=12,
-            handling_cost=30,
+            destination_daily_demand=destination_demand if transfer_eligible else 0.0,
+            distance_km=route["distance_km"] if route["distance_km"] > 0 else 5.0,
+            cost_per_km=route["cost_per_km"] if route["cost_per_km"] > 0 else 12.0,
+            handling_cost=route["handling_cost"] if route["handling_cost"] > 0 else 30.0,
+            return_accepted=return_accepted,
+            return_recovery_rate=return_recovery_rate,
             simulations=1000,
-            seed=42
+            seed=42,
+            base_transport_days=route["transport_days"] if route["transport_days"] > 0 else None,
+            transfer_eligible=transfer_eligible,
+            condition_status=condition_status,
         )
 
         action_results = []
 
         for action, values in report["results"].items():
             if action == "Transportation" and (
-                destination is None or days_left <= 1
+                not transfer_eligible
+                or destination is None
+                or days_left <= max(1, int(route["transport_days"]))
             ):
                 continue
 
@@ -363,13 +456,95 @@ def get_recommendations(inventory, sales):
                 )
             })
 
-        if not action_results:
-            continue
+        partial = report.get("partial_allocation") or {}
+        alloc_map = partial.get("allocated_quantities", {})
+        is_split = bool(partial.get("is_split")) and bool(partial.get("has_feasible_recovery"))
 
-        best = max(
-            action_results,
-            key=lambda action: action["Risk-Aware Score (₹)"]
+        best_single = (
+            max(action_results, key=lambda action: action["Risk-Aware Score (₹)"])
+            if action_results
+            else None
         )
+
+        active_alloc_counts = [
+            int(alloc_map.get(act, 0))
+            for act in ("Keep", "Transportation", "Markdown", "Distributor Return")
+            if int(alloc_map.get(act, 0)) > 0
+        ]
+        meaningful_split = (
+            len(active_alloc_counts) >= 3
+            or (
+                len(active_alloc_counts) == 2
+                and min(active_alloc_counts) >= max(3, int(quantity * 0.25))
+            )
+        )
+
+        use_split = (
+            is_split
+            and meaningful_split
+            and (
+                best_single is None
+                or partial.get("risk_score", 0.0) > best_single["Risk-Aware Score (₹)"] * 1.05
+            )
+        )
+
+        if use_split:
+            split_dest = destination if alloc_map.get("Transportation", 0) > 0 and destination else ""
+            split_row = {
+                "Action": "Partial Allocation",
+                "Destination": split_dest,
+                "Expected Recovery (₹)": partial["average_recovery"],
+                "CVaR 10% (₹)": partial["cvar_10"],
+                "Risk-Aware Score (₹)": partial["risk_score"],
+                "Expected Expired Units": partial["expected_expired_units"],
+                "Worst-Case Recovery (₹)": partial["worst_case_recovery"],
+                "Expected Units Sold": round(partial["expected_recovered_units"], 2),
+            }
+            action_results.append(split_row)
+            best = split_row
+            active_parts = [
+                f"{act}: {int(alloc_map[act])}"
+                for act in ("Keep", "Transportation", "Markdown", "Distributor Return")
+                if int(alloc_map.get(act, 0)) > 0
+            ]
+            alloc_summary = " | ".join(active_parts)
+            reason_text = partial.get("reason", f"Split allocation across {quantity} units.")
+        elif best_single is not None:
+            best = best_single
+            alloc_map = {
+                "Keep": quantity if best["Action"] == "Keep" else 0,
+                "Transportation": quantity if best["Action"] == "Transportation" else 0,
+                "Markdown": quantity if best["Action"] == "Markdown" else 0,
+                "Distributor Return": quantity if best["Action"] == "Distributor Return" else 0,
+                "Unallocated": 0,
+            }
+            alloc_summary = f"{best['Action']}: {quantity}"
+            reason_text = (
+                f"Selected {best['Action']} using Monte Carlo "
+                f"risk-aware scoring. {demand_source}."
+            )
+        else:
+            no_rec_row = {
+                "Action": "No Feasible Recovery",
+                "Destination": "Disposition / Write-Off",
+                "Expected Recovery (₹)": 0.0,
+                "CVaR 10% (₹)": 0.0,
+                "Risk-Aware Score (₹)": 0.0,
+                "Expected Expired Units": float(quantity),
+                "Worst-Case Recovery (₹)": 0.0,
+                "Expected Units Sold": 0.0,
+            }
+            action_results.append(no_rec_row)
+            best = no_rec_row
+            alloc_map = {
+                "Keep": 0,
+                "Transportation": 0,
+                "Markdown": 0,
+                "Distributor Return": 0,
+                "Unallocated": quantity,
+            }
+            alloc_summary = f"Unallocated (Disposal): {quantity}"
+            reason_text = partial.get("reason") or "No feasible recovery action under current constraints."
 
         for action in action_results:
             action["Estimated Units Sold"] = round(
@@ -381,32 +556,41 @@ def get_recommendations(inventory, sales):
             action["Estimated Revenue (₹)"] = action["Expected Recovery (₹)"]
             action["Estimated Recovery Value (₹)"] = action["Expected Recovery (₹)"]
 
+        warnings = list(partial.get("feasibility_warnings") or [])
+        net_benefit = round(best["Expected Recovery (₹)"] - (quantity * unit_cost), 2)
+
         results.append({
             "Batch ID": batch_id,
             "Product": product,
             "Source Branch": source,
             "Days Left": days_left,
             "Quantity": quantity,
+            "Condition": condition_status,
+            "Return Eligible": "Yes" if return_accepted else "No",
+            "Route Distance (km)": route["distance_km"],
+            "Transit Days": route["transport_days"],
             "Predicted Daily Sales": round(source_demand, 2),
             "Prediction Source": demand_source,
             "Recommended Destination Daily Sales": round(destination_demand, 2),
             "Destination Demand Source": destination_demand_source,
             "Recommended Action": best["Action"],
+            "Allocation Summary": alloc_summary,
+            "Allocation Breakdown": alloc_map,
+            "Action Contributions": partial.get("action_contributions", {}),
             "Destination": best["Destination"],
             "Estimated Units Sold": best["Estimated Units Sold"],
             "Estimated Revenue (₹)": best["Estimated Revenue (₹)"],
             "Estimated Unsold Units": best["Estimated Unsold Units"],
             "Estimated Recovery Value (₹)": best["Estimated Recovery Value (₹)"],
             "Expected Recovery (₹)": best["Expected Recovery (₹)"],
+            "Net vs Cost (₹)": net_benefit,
             "CVaR 10% (₹)": best["CVaR 10% (₹)"],
             "Risk-Aware Score (₹)": best["Risk-Aware Score (₹)"],
             "Expected Expired Units": best["Expected Expired Units"],
             "Worst-Case Recovery (₹)": best["Worst-Case Recovery (₹)"],
             "Action Simulation Results": action_results,
-            "Reason": (
-                f"Selected {best['Action']} using Monte Carlo "
-                f"risk-aware scoring. {demand_source}."
-            )
+            "Feasibility Warnings": warnings,
+            "Reason": reason_text,
         })
 
     return pd.DataFrame(results)
@@ -453,8 +637,9 @@ def render_dashboard_page(inventory, all_inventory, sales, role, assigned_branch
         badge_text=scope_badge,
     )
 
-    at_risk = inventory[inventory["Days Left"].between(0, 30)]
-    critical_count = int(inventory["Days Left"].between(0, 3).sum())
+    at_risk = inventory[(inventory["Quantity"] > 0) & (inventory["Days Left"].between(0, 30))]
+    out_of_stock = inventory[inventory["Quantity"] == 0]
+    critical_count = int(((inventory["Quantity"] > 0) & inventory["Days Left"].between(0, 3)).sum())
     total_units = int(inventory["Quantity"].sum()) if not inventory.empty else 0
     at_risk_units = int(at_risk["Quantity"].sum()) if not at_risk.empty else 0
     at_risk_batch_pct = (len(at_risk) / len(inventory) * 100.0) if len(inventory) > 0 else 0.0
@@ -484,11 +669,11 @@ def render_dashboard_page(inventory, all_inventory, sales, role, assigned_branch
                 "progress": at_risk_unit_pct,
             },
             {
-                "label": "Expiring in 30 Days",
-                "value": int(inventory["Days Left"].between(0, 30).sum()),
-                "sub": "Eligible for recovery actions",
-                "tone": "teal",
-                "progress": at_risk_batch_pct,
+                "label": "Out-of-Stock SKUs",
+                "value": len(out_of_stock),
+                "sub": f"{out_of_stock['Product'].nunique() if not out_of_stock.empty else 0} product(s) at 0 units in scope",
+                "tone": "red" if len(out_of_stock) > 0 else "teal",
+                "progress": (len(out_of_stock) / len(inventory) * 100.0) if len(inventory) > 0 else 0.0,
             },
         ]
     )
@@ -619,6 +804,39 @@ def render_dashboard_page(inventory, all_inventory, sales, role, assigned_branch
                             hide_index=True,
                             height=250,
                         )
+
+    if not out_of_stock.empty:
+        render_section_header(
+            "Branch Out-of-Stock Alerts",
+            "Products at 0 units in branch inventory with stock availability at sibling branches.",
+        )
+        oos_rows = []
+        for _, oos_row in out_of_stock.iterrows():
+            p_name = str(oos_row["Product"])
+            p_code = str(oos_row.get("Product Code", "") or "")
+            br = str(oos_row["Branch"])
+            other_avail = all_inventory[
+                (all_inventory["Branch"] != br)
+                & (all_inventory["Quantity"] > 0)
+                & (
+                    (all_inventory["Product"].astype(str).str.casefold() == p_name.casefold())
+                    | ((p_code != "") & (all_inventory["Product Code"].astype(str).str.casefold() == p_code.casefold()))
+                )
+            ]
+            if not other_avail.empty:
+                by_br = other_avail.groupby("Branch")["Quantity"].sum().to_dict()
+                avail_str = ", ".join(f"{b}: {int(q)}" for b, q in by_br.items())
+            else:
+                avail_str = "None across network"
+            oos_rows.append({
+                "Batch ID": oos_row["Batch ID"],
+                "Product Code": p_code,
+                "Product": p_name,
+                "Out-of-Stock Branch": br,
+                "Branch Quantity": 0,
+                "Available in Other Branches": avail_str,
+            })
+        st.dataframe(pd.DataFrame(oos_rows), width="stretch", hide_index=True)
 
     render_section_header(
         "Near-Expiry Stock",
@@ -1041,6 +1259,8 @@ def render_inventory_page(inventory, all_inventory, username, role, assigned_bra
             key="sales_table_search",
         )
         sales_view = st.session_state.sales.copy()
+        if role == "manager":
+            sales_view = sales_view[sales_view["Branch"] == assigned_branch].copy()
         if sales_search.strip():
             sq = sales_search.strip().casefold()
             sales_view = sales_view[
@@ -1153,7 +1373,9 @@ def render_recovery_analysis_page(inventory, sales):
         "Product",
         "Source Branch",
         "Days Left",
+        "Quantity",
         "Recommended Action",
+        "Allocation Summary",
         "Destination",
         "Predicted Daily Sales",
         "Recommended Destination Daily Sales",
@@ -1224,10 +1446,12 @@ def render_recovery_analysis_page(inventory, sales):
     with mc_col2:
         mc_action_map = {
             "All Actions": None,
+            "Partial Allocation": "Partial Allocation",
             "Keep": "Keep",
             "Markdown": "Markdown",
             "Transfer": "Transportation",
             "Distributor Return": "Distributor Return",
+            "No Feasible Recovery": "No Feasible Recovery",
         }
         mc_selected_action = st.selectbox(
             "Select Recovery Action",
@@ -1244,10 +1468,12 @@ def render_recovery_analysis_page(inventory, sales):
     mc_action_counts = mc_branch_scoped["Recommended Action"].value_counts().to_dict()
     st.caption(
         f"{mc_selected_branch} batches — "
+        f"Partial Allocation: {mc_action_counts.get('Partial Allocation', 0)} • "
         f"Keep: {mc_action_counts.get('Keep', 0)} • "
         f"Markdown: {mc_action_counts.get('Markdown', 0)} • "
         f"Transfer: {mc_action_counts.get('Transportation', 0)} • "
-        f"Distributor Return: {mc_action_counts.get('Distributor Return', 0)}"
+        f"Distributor Return: {mc_action_counts.get('Distributor Return', 0)} • "
+        f"No Feasible Recovery: {mc_action_counts.get('No Feasible Recovery', 0)}"
     )
 
     mc_mapped_action = mc_action_map[mc_selected_action]
@@ -1334,6 +1560,43 @@ def render_recovery_analysis_page(inventory, sales):
                 )
 
             st.info(row["Reason"])
+
+            alloc_map = row.get("Allocation Breakdown") or {}
+            contribs = row.get("Action Contributions") or {}
+            if row["Recommended Action"] == "Partial Allocation" or any(
+                int(alloc_map.get(k, 0)) > 0 for k in ("Keep", "Transportation", "Markdown", "Distributor Return")
+            ):
+                alloc_rows = []
+                for act_k in ("Keep", "Transportation", "Markdown", "Distributor Return", "Unallocated"):
+                    u_cnt = int(alloc_map.get(act_k, 0))
+                    if u_cnt > 0:
+                        c_info = contribs.get(act_k, {})
+                        dest_note = row["Destination"] if act_k == "Transportation" and row["Destination"] else (
+                            "Distributor" if act_k == "Distributor Return" else (
+                                "Disposal" if act_k == "Unallocated" else row["Source Branch"]
+                            )
+                        )
+                        alloc_rows.append({
+                            "Action": act_k,
+                            "Allocated Units": u_cnt,
+                            "Target / Location": dest_note,
+                            "Est. Sold / Recovered": float(c_info.get("expected_sold", u_cnt if act_k != "Unallocated" else 0)),
+                            "Expected Recovery Contribution (₹)": float(c_info.get("expected_recovery", 0.0)),
+                        })
+                if alloc_rows:
+                    st.markdown("##### Batch Unit Allocation Breakdown")
+                    st.dataframe(
+                        pd.DataFrame(alloc_rows),
+                        width="stretch",
+                        hide_index=True,
+                        column_config={
+                            "Expected Recovery Contribution (₹)": st.column_config.NumberColumn(format="₹%.2f"),
+                        },
+                    )
+
+            for warn_msg in row.get("Feasibility Warnings") or []:
+                st.warning(f"Constraint Notice: {warn_msg}")
+
             st.divider()
 
             render_section_header(
@@ -1344,6 +1607,11 @@ def render_recovery_analysis_page(inventory, sales):
             batch_data = inventory[
                 inventory["Batch ID"].astype(str) == str(row["Batch ID"])
             ].iloc[0]
+            b_meta = (st.session_state.get("batch_meta") or {}).get(str(row["Batch ID"]), {})
+            b_return_accepted = bool(b_meta.get("return_accepted", True))
+            b_return_rate = float(b_meta.get("return_recovery_rate", 0.50))
+            b_transfer_eligible = bool(b_meta.get("transfer_eligible", True))
+            b_condition = str(b_meta.get("condition_status", "Good") or "Good")
 
             w_col1, w_col2 = st.columns(2)
             with w_col1:
@@ -1359,7 +1627,7 @@ def render_recovery_analysis_page(inventory, sales):
                     "Remaining Expiry Days",
                     min_value=0,
                     max_value=365,
-                    value=int(row["Days Left"]),
+                    value=max(0, int(row["Days Left"])),
                     step=1,
                     key=f"scenario_days_{row['Batch ID']}",
                 )
@@ -1378,30 +1646,34 @@ def render_recovery_analysis_page(inventory, sales):
                 0.0,
                 float(row["Predicted Daily Sales"]) * (1 + demand_change / 100),
             )
-            best_dest_branch = None
-            best_dest_demand = 0.0
-            for branch in BRANCHES:
-                if branch == row["Source Branch"]:
-                    continue
-                branch_demand, _ = estimate_daily_sales(
-                    row["Product"],
-                    branch,
-                    sales,
-                )
-                if branch_demand > best_dest_demand:
-                    best_dest_branch = branch
-                    best_dest_demand = float(branch_demand)
+            best_dest_branch, best_dest_demand, _, orig_route = select_best_destination(
+                product=row["Product"],
+                source=row["Source Branch"],
+                days_left=int(row["Days Left"]),
+                selling_price=float(batch_data["Selling Price (₹)"]),
+                sales=sales,
+                quantity=int(row["Quantity"]),
+            )
+            scen_dest_branch, scen_dest_demand, _, scen_route = select_best_destination(
+                product=row["Product"],
+                source=row["Source Branch"],
+                days_left=int(scenario_days),
+                selling_price=float(batch_data["Selling Price (₹)"]),
+                sales=sales,
+                quantity=int(row["Quantity"]),
+            )
 
-            orig_dest_demand = best_dest_demand if int(row["Days Left"]) > 1 and best_dest_branch else 0.0
-            scenario_destination_demand = best_dest_demand if int(scenario_days) > 1 and best_dest_branch else 0.0
+            orig_dest_demand = best_dest_demand if (b_transfer_eligible and int(row["Days Left"]) > max(1, int(orig_route["transport_days"])) and best_dest_branch) else 0.0
+            scenario_destination_demand = scen_dest_demand if (b_transfer_eligible and int(scenario_days) > max(1, int(scen_route["transport_days"])) and scen_dest_branch) else 0.0
 
-            scenario_cost_per_km = max(0.0, 12 * (1 + transport_change / 100))
+            base_cpk = scen_route["cost_per_km"] if scen_route["cost_per_km"] > 0 else 12.0
+            scenario_cost_per_km = max(0.0, base_cpk * (1 + transport_change / 100))
 
             p1, p2, p3, p4 = st.columns(4)
             p1.metric("Scenario Daily Demand", f"{scenario_source_demand:.2f} units")
             p2.metric("Scenario Transport Cost", f"₹{scenario_cost_per_km:.2f} / km")
             p3.metric("Baseline Action", row["Recommended Action"])
-            p4.metric("Best Transfer Target", f"{best_dest_branch} ({best_dest_demand:.1f}/d)" if best_dest_branch else "None")
+            p4.metric("Best Transfer Target", f"{scen_dest_branch} ({scen_dest_demand:.1f}/d)" if scen_dest_branch else "None")
 
             if st.button(
                 "Run What-If Simulation",
@@ -1416,11 +1688,16 @@ def render_recovery_analysis_page(inventory, sales):
                         days_left=int(row["Days Left"]),
                         source_daily_demand=float(row["Predicted Daily Sales"]),
                         destination_daily_demand=float(orig_dest_demand),
-                        distance_km=5,
-                        cost_per_km=12,
-                        handling_cost=30,
+                        distance_km=orig_route["distance_km"] if orig_route["distance_km"] > 0 else 5.0,
+                        cost_per_km=orig_route["cost_per_km"] if orig_route["cost_per_km"] > 0 else 12.0,
+                        handling_cost=orig_route["handling_cost"] if orig_route["handling_cost"] > 0 else 30.0,
+                        return_accepted=b_return_accepted,
+                        return_recovery_rate=b_return_rate,
                         simulations=1000,
                         seed=42,
+                        base_transport_days=orig_route["transport_days"] if orig_route["transport_days"] > 0 else None,
+                        transfer_eligible=b_transfer_eligible,
+                        condition_status=b_condition,
                     )
 
                     scenario_report = run_monte_carlo(
@@ -1430,33 +1707,46 @@ def render_recovery_analysis_page(inventory, sales):
                         days_left=int(scenario_days),
                         source_daily_demand=float(scenario_source_demand),
                         destination_daily_demand=float(scenario_destination_demand),
-                        distance_km=5,
+                        distance_km=scen_route["distance_km"] if scen_route["distance_km"] > 0 else 5.0,
                         cost_per_km=float(scenario_cost_per_km),
-                        handling_cost=30,
+                        handling_cost=scen_route["handling_cost"] if scen_route["handling_cost"] > 0 else 30.0,
+                        return_accepted=b_return_accepted,
+                        return_recovery_rate=b_return_rate,
                         simulations=1000,
                         seed=42,
+                        base_transport_days=scen_route["transport_days"] if scen_route["transport_days"] > 0 else None,
+                        transfer_eligible=b_transfer_eligible,
+                        condition_status=b_condition,
                     )
 
-                def _select_mc_action(mc_rep, has_dest, days_val):
+                def _select_mc_action(mc_rep, has_dest, days_val, transit_d):
                     feasible = [
                         act for act, vals in mc_rep["results"].items()
                         if vals["feasibility_rate_percent"] > 0
-                        and not (act == "Transportation" and (not has_dest or days_val <= 1))
+                        and not (act == "Transportation" and (not has_dest or not b_transfer_eligible or days_val <= max(1, int(transit_d))))
                     ]
                     if not feasible:
-                        return None
-                    return max(feasible, key=lambda act: mc_rep["results"][act]["risk_score"])
+                        best_s = None
+                    else:
+                        best_s = max(feasible, key=lambda act: mc_rep["results"][act]["risk_score"])
+                    pa = mc_rep.get("partial_allocation") or {}
+                    if pa.get("is_split") and pa.get("has_feasible_recovery"):
+                        if best_s is None or pa["risk_score"] > mc_rep["results"][best_s]["risk_score"]:
+                            return "Partial Allocation"
+                    return best_s
 
                 st.markdown("#### Original vs What-If Results")
                 original_action = _select_mc_action(
                     original_report,
                     bool(best_dest_branch),
                     int(row["Days Left"]),
+                    orig_route["transport_days"],
                 )
                 scenario_action = _select_mc_action(
                     scenario_report,
-                    bool(best_dest_branch),
+                    bool(scen_dest_branch),
                     int(scenario_days),
+                    scen_route["transport_days"],
                 )
 
                 result_columns = []
@@ -1488,15 +1778,28 @@ def render_recovery_analysis_page(inventory, sales):
                     },
                 )
 
+                orig_pa = (original_report.get("partial_allocation") or {}).get("allocated_quantities", {})
+                scen_pa = (scenario_report.get("partial_allocation") or {}).get("allocated_quantities", {})
+                if original_action == "Partial Allocation" or scenario_action == "Partial Allocation":
+                    split_cmp = []
+                    for act_k in ("Keep", "Transportation", "Markdown", "Distributor Return", "Unallocated"):
+                        split_cmp.append({
+                            "Action": act_k,
+                            "Original Allocated Units": int(orig_pa.get(act_k, 0)),
+                            "What-If Allocated Units": int(scen_pa.get(act_k, 0)),
+                        })
+                    st.markdown("##### Partial Batch Allocation Comparison")
+                    st.dataframe(pd.DataFrame(split_cmp), width="stretch", hide_index=True)
+
                 orig_label = (
                     f"{original_action} → {best_dest_branch}"
                     if original_action == "Transportation" and best_dest_branch
-                    else (original_action or "No feasible action")
+                    else (original_action or "No Feasible Recovery")
                 )
                 scen_label = (
-                    f"{scenario_action} → {best_dest_branch}"
-                    if scenario_action == "Transportation" and best_dest_branch
-                    else (scenario_action or "No feasible action")
+                    f"{scenario_action} → {scen_dest_branch}"
+                    if scenario_action == "Transportation" and scen_dest_branch
+                    else (scenario_action or "No Feasible Recovery")
                 )
 
                 r1, r2 = st.columns(2)
@@ -1605,10 +1908,12 @@ def render_admin_decision_center(all_inventory, sales, username, role):
         with filter_col2:
             action_filter_map = {
                 "All Actions": None,
+                "Partial Allocation": "Partial Allocation",
                 "Keep": "Keep",
                 "Markdown": "Markdown",
                 "Transfer": "Transportation",
                 "Distributor Return": "Distributor Return",
+                "No Feasible Recovery": "No Feasible Recovery",
             }
             selected_action_filter = st.selectbox(
                 "Select Recovery Action",
@@ -1625,10 +1930,12 @@ def render_admin_decision_center(all_inventory, sales, username, role):
         action_counts = branch_scoped["Recommended Action"].value_counts().to_dict()
         st.caption(
             f"{selected_branch_filter} queue — "
+            f"Partial Allocation: {action_counts.get('Partial Allocation', 0)} • "
             f"Keep: {action_counts.get('Keep', 0)} • "
             f"Markdown: {action_counts.get('Markdown', 0)} • "
             f"Transfer: {action_counts.get('Transportation', 0)} • "
-            f"Distributor Return: {action_counts.get('Distributor Return', 0)}"
+            f"Distributor Return: {action_counts.get('Distributor Return', 0)} • "
+            f"No Feasible Recovery: {action_counts.get('No Feasible Recovery', 0)}"
         )
 
         mapped_action = action_filter_map[selected_action_filter]
@@ -1701,7 +2008,19 @@ def render_admin_decision_center(all_inventory, sales, username, role):
                     )
 
                 recommended_action = row["Recommended Action"]
-                st.success(f"Monte Carlo recommends: {recommended_action}")
+                st.success(f"Monte Carlo recommends: {recommended_action} ({row.get('Allocation Summary', '')})")
+                for warn_msg in row.get("Feasibility Warnings") or []:
+                    st.warning(f"Constraint Notice: {warn_msg}")
+
+                alloc_map = row.get("Allocation Breakdown") or {}
+                if recommended_action == "Partial Allocation":
+                    split_disp = [
+                        {"Action": act_k, "Allocated Units": int(alloc_map.get(act_k, 0))}
+                        for act_k in ("Keep", "Transportation", "Markdown", "Distributor Return", "Unallocated")
+                        if int(alloc_map.get(act_k, 0)) > 0
+                    ]
+                    if split_disp:
+                        st.dataframe(pd.DataFrame(split_disp), width="stretch", hide_index=True)
 
                 action_options = action_df["Action"].tolist()
                 sel_col1, sel_col2 = st.columns(2)
@@ -1716,9 +2035,13 @@ def render_admin_decision_center(all_inventory, sales, username, role):
 
                 selected_result = action_df[action_df["Action"] == selected_action].iloc[0]
                 destination_branch = None
+                needs_destination = (
+                    selected_action == "Transportation"
+                    or (selected_action == "Partial Allocation" and int(alloc_map.get("Transportation", 0)) > 0)
+                )
 
                 with sel_col2:
-                    if selected_action == "Transportation":
+                    if needs_destination:
                         destination_options = [
                             branch for branch in BRANCHES if branch != source_branch
                         ]
@@ -1788,7 +2111,9 @@ def render_admin_decision_center(all_inventory, sales, username, role):
                             cvar_10=float(selected_result["CVaR 10% (₹)"]),
                             expected_expired_units=float(selected_result["Expected Expired Units"]),
                             admin_username=username,
+                            allocation_breakdown=alloc_map if selected_action == "Partial Allocation" else None,
                         )
+                        _reload_db_state()
                         st.success(
                             f"Decision #{decision_id} approved successfully. "
                             "Branch notifications have been created."
@@ -1935,6 +2260,7 @@ def render_notifications_page(assigned_branch):
                     width="stretch",
                 ):
                     update_notification_status(notification["id"], selected_status)
+                    _reload_db_state()
                     st.success("Notification status updated.")
                     st.rerun()
 

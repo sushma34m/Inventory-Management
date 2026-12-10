@@ -1,0 +1,29 @@
+Batch ID,Product Code,Product,Branch,Quantity,Days Left,Unit Cost (₹),Selling Price (₹),Manufacture Date,Expiry Date,Shelf Life (Days),Supplier,Return Eligible,Return Recovery Rate,Condition
+DEMO-BR003-PROD001-A,PROD001,Sunfeast Dark Fantasy Choco Fills,Bejai,52,91,105.0,135.0,2026-10-12,2027-03-11,150,ITC Limited,No,0.0,Good
+DEMO-BR003-PROD002-A,PROD002,Sunfeast Dark Fantasy Bourbon,Bejai,18,6,48.0,65.0,2026-07-19,2026-12-16,150,ITC Limited,No,0.0,Good
+DEMO-BR003-PROD003-A,PROD003,Britannia Good Day Butter Cookies,Bejai,66,125,38.0,50.0,2026-10-16,2027-04-14,180,Britannia Industries,Yes,0.5,Good
+DEMO-BR003-PROD004-A,PROD004,Britannia Good Day Cashew,Bejai,73,142,44.0,58.0,2026-11-02,2027-05-01,180,Britannia Industries,Yes,0.5,Good
+DEMO-BR003-PROD004-B,PROD004,Britannia Good Day Cashew,Bejai,23,28,44.0,58.0,2026-07-11,2027-01-07,180,Britannia Industries,Yes,0.5,Good
+DEMO-BR003-PROD005-A,PROD005,Britannia Treat Chocolate,Bejai,80,159,22.0,30.0,2026-11-19,2027-05-18,180,Britannia Industries,No,0.0,Good
+DEMO-BR003-PROD007-A,PROD007,Cadbury Oreo Original,Bejai,32,176,32.0,42.0,2026-11-06,2027-06-04,210,Mondelez India,Yes,0.5,Good
+DEMO-BR003-PROD008-A,PROD008,Cadbury Oreo Choco Creme,Bejai,39,190,34.0,45.0,2026-11-20,2027-06-18,210,Mondelez India,Yes,0.5,Good
+DEMO-BR003-PROD009-A,PROD009,Parle-G Gold,Bejai,28,14,65.0,85.0,2026-04-28,2026-12-24,240,Parle Products,Yes,0.5,Good
+DEMO-BR003-PROD010-A,PROD010,Sunfeast Mom's Magic Cashew & Almond,Bejai,53,107,42.0,55.0,2026-09-28,2027-03-27,180,ITC Limited,No,0.0,Good
+DEMO-BR003-PROD011-A,PROD011,Cadbury Dairy Milk Silk Roast Almond,Bejai,60,244,138.0,175.0,2026-11-14,2027-08-11,270,Mondelez India,Yes,0.5,Good
+DEMO-BR003-PROD012-A,PROD012,Cadbury Dairy Milk Fruit & Nut,Bejai,67,51,110.0,140.0,2026-05-05,2027-01-30,270,Mondelez India,Yes,0.5,Good
+DEMO-BR003-PROD012-B,PROD012,Cadbury Dairy Milk Fruit & Nut,Bejai,30,28,110.0,140.0,2026-04-12,2027-01-07,270,Mondelez India,Yes,0.5,Good
+DEMO-BR003-PROD014-A,PROD014,Cadbury Perk,Bejai,74,68,11.0,15.0,2026-05-22,2027-02-16,270,Mondelez India,Yes,0.5,Good
+DEMO-BR003-PROD015-A,PROD015,Nestlé KitKat,Bejai,81,85,22.0,30.0,2026-06-08,2027-03-05,270,Nestlé India,No,0.0,Good
+DEMO-BR003-PROD016-A,PROD016,Nestlé Munch,Bejai,14,25,14.0,20.0,2026-04-09,2027-01-04,270,Nestlé India,No,0.0,Damaged
+DEMO-BR003-PROD017-A,PROD017,Ferrero Rocher,Bejai,40,89,420.0,525.0,2026-05-13,2027-03-09,300,Ferrero India,Yes,0.5,Good
+DEMO-BR003-PROD019-A,PROD019,Lay's India's Magic Masala,Bejai,47,46,38.0,50.0,2026-09-27,2027-01-25,120,PepsiCo India,Yes,0.5,Good
+DEMO-BR003-PROD020-A,PROD020,Lay's Classic Salted,Bejai,0,45,38.0,50.0,2026-09-26,2027-01-24,120,PepsiCo India,Yes,0.5,Good
+DEMO-BR003-PROD021-A,PROD021,Lay's American Style Cream & Onion,Bejai,61,80,38.0,50.0,2026-10-31,2027-02-28,120,PepsiCo India,Yes,0.5,Good
+DEMO-BR003-PROD022-A,PROD022,Bingo! Mad Angles Achaari Masti,Bejai,68,97,36.0,48.0,2026-11-17,2027-03-17,120,ITC Limited,Yes,0.5,Good
+DEMO-BR003-PROD023-A,PROD023,Bingo! Tedhe Medhe Masala Tadka,Bejai,75,54,15.0,20.0,2026-10-05,2027-02-02,120,ITC Limited,Yes,0.5,Good
+DEMO-BR003-PROD025-A,PROD025,Kurkure Masala Munch,Bejai,44,18,15.0,20.0,2026-08-30,2026-12-28,120,PepsiCo India,Yes,0.45,Good
+DEMO-BR003-PROD026-A,PROD026,Haldiram's Aloo Bhujia,Bejai,34,88,68.0,85.0,2026-09-09,2027-03-08,180,Haldiram Snacks,Yes,0.5,Good
+DEMO-BR003-PROD027-A,PROD027,Haldiram's Moong Dal,Bejai,41,105,64.0,80.0,2026-09-26,2027-03-25,180,Haldiram Snacks,Yes,0.5,Good
+DEMO-BR003-PROD029-A,PROD029,Maggi 2-Minute Masala Noodles,Bejai,48,62,96.0,120.0,2026-05-16,2027-02-10,270,Nestlé India,Yes,0.5,Good
+DEMO-BR003-PROD030-A,PROD030,Tata Tea Premium,Bejai,55,194,195.0,245.0,2026-06-22,2027-06-22,365,Tata Consumer Products,No,0.0,Good
+DEMO-BR003-PROD030-B,PROD030,Tata Tea Premium,Bejai,29,28,195.0,245.0,2026-01-07,2027-01-07,365,Tata Consumer Products,Yes,0.5,Good

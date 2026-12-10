@@ -1,0 +1,29 @@
+Batch ID,Product Code,Product,Branch,Quantity,Days Left,Unit Cost (₹),Selling Price (₹),Manufacture Date,Expiry Date,Shelf Life (Days),Supplier,Return Eligible,Return Recovery Rate,Condition
+DEMO-BR004-PROD001-A,PROD001,Sunfeast Dark Fantasy Choco Fills,Kankanady,63,114,105.0,135.0,2026-11-04,2027-04-03,150,ITC Limited,No,0.0,Good
+DEMO-BR004-PROD002-A,PROD002,Sunfeast Dark Fantasy Bourbon,Kankanady,70,130,48.0,65.0,2026-11-20,2027-04-19,150,ITC Limited,Yes,0.5,Good
+DEMO-BR004-PROD004-A,PROD004,Britannia Good Day Cashew,Kankanady,77,148,44.0,58.0,2026-11-08,2027-05-07,180,Britannia Industries,Yes,0.5,Good
+DEMO-BR004-PROD005-A,PROD005,Britannia Treat Chocolate,Kankanady,84,45,22.0,30.0,2026-07-28,2027-01-24,180,Britannia Industries,Yes,0.5,Good
+DEMO-BR004-PROD005-B,PROD005,Britannia Treat Chocolate,Kankanady,24,30,22.0,30.0,2026-07-13,2027-01-09,180,Britannia Industries,Yes,0.5,Good
+DEMO-BR004-PROD006-A,PROD006,Britannia Treat Jim Jam,Kankanady,36,62,26.0,35.0,2026-08-14,2027-02-10,180,Britannia Industries,No,0.0,Good
+DEMO-BR004-PROD007-A,PROD007,Cadbury Oreo Original,Kankanady,43,49,32.0,42.0,2026-07-02,2027-01-28,210,Mondelez India,Yes,0.5,Good
+DEMO-BR004-PROD008-A,PROD008,Cadbury Oreo Choco Creme,Kankanady,50,66,34.0,45.0,2026-07-19,2027-02-14,210,Mondelez India,Yes,0.5,Good
+DEMO-BR004-PROD009-A,PROD009,Parle-G Gold,Kankanady,57,53,65.0,85.0,2026-06-06,2027-02-01,240,Parle Products,Yes,0.5,Good
+DEMO-BR004-PROD010-A,PROD010,Sunfeast Mom's Magic Cashew & Almond,Kankanady,64,130,42.0,55.0,2026-10-21,2027-04-19,180,ITC Limited,No,0.0,Good
+DEMO-BR004-PROD011-A,PROD011,Cadbury Dairy Milk Silk Roast Almond,Kankanady,71,57,138.0,175.0,2026-05-11,2027-02-05,270,Mondelez India,Yes,0.5,Good
+DEMO-BR004-PROD013-A,PROD013,Cadbury 5 Star,Kankanady,78,74,15.0,20.0,2026-05-28,2027-02-22,270,Mondelez India,Yes,0.5,Good
+DEMO-BR004-PROD013-B,PROD013,Cadbury 5 Star,Kankanady,31,30,15.0,20.0,2026-04-14,2027-01-09,270,Mondelez India,Yes,0.5,Good
+DEMO-BR004-PROD014-A,PROD014,Cadbury Perk,Kankanady,22,1,11.0,15.0,2026-03-16,2026-12-11,270,Mondelez India,No,0.0,Good
+DEMO-BR004-PROD016-A,PROD016,Nestlé Munch,Kankanady,37,108,14.0,20.0,2026-07-01,2027-03-28,270,Nestlé India,No,0.0,Good
+DEMO-BR004-PROD017-A,PROD017,Ferrero Rocher,Kankanady,18,22,420.0,525.0,2026-03-07,2027-01-01,300,Ferrero India,No,0.0,Good
+DEMO-BR004-PROD018-A,PROD018,Cadbury Gems,Kankanady,51,142,15.0,20.0,2026-08-04,2027-05-01,270,Mondelez India,Yes,0.5,Good
+DEMO-BR004-PROD019-A,PROD019,Lay's India's Magic Masala,Kankanady,30,8,38.0,50.0,2026-08-20,2026-12-18,120,PepsiCo India,No,0.0,Good
+DEMO-BR004-PROD020-A,PROD020,Lay's Classic Salted,Kankanady,65,86,38.0,50.0,2026-11-06,2027-03-06,120,PepsiCo India,No,0.0,Good
+DEMO-BR004-PROD021-A,PROD021,Lay's American Style Cream & Onion,Kankanady,72,100,38.0,50.0,2026-11-20,2027-03-20,120,PepsiCo India,Yes,0.5,Good
+DEMO-BR004-PROD023-A,PROD023,Bingo! Tedhe Medhe Masala Tadka,Kankanady,79,60,15.0,20.0,2026-10-11,2027-02-08,120,ITC Limited,Yes,0.5,Good
+DEMO-BR004-PROD024-A,PROD024,Bingo! Original Style Chilli Sprinkled,Kankanady,31,77,36.0,48.0,2026-10-28,2027-02-25,120,ITC Limited,Yes,0.5,Good
+DEMO-BR004-PROD026-A,PROD026,Haldiram's Aloo Bhujia,Kankanady,40,5,68.0,85.0,2026-06-18,2026-12-15,180,Haldiram Snacks,Yes,0.6,Good
+DEMO-BR004-PROD027-A,PROD027,Haldiram's Moong Dal,Kankanady,45,111,64.0,80.0,2026-10-02,2027-03-31,180,Haldiram Snacks,Yes,0.5,Good
+DEMO-BR004-PROD028-A,PROD028,Sunfeast YiPPee! Magic Masala Noodles,Kankanady,52,68,82.0,102.0,2026-05-22,2027-02-16,270,ITC Limited,Yes,0.5,Good
+DEMO-BR004-PROD029-A,PROD029,Maggi 2-Minute Masala Noodles,Kankanady,59,85,96.0,120.0,2026-06-08,2027-03-05,270,Nestlé India,Yes,0.5,Good
+DEMO-BR004-PROD030-A,PROD030,Tata Tea Premium,Kankanady,66,217,195.0,245.0,2026-07-15,2027-07-15,365,Tata Consumer Products,No,0.0,Good
+DEMO-BR004-PROD030-B,PROD030,Tata Tea Premium,Kankanady,30,30,195.0,245.0,2026-01-09,2027-01-09,365,Tata Consumer Products,Yes,0.5,Good
